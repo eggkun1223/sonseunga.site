@@ -2,6 +2,7 @@
 import { Editor } from '@tiptap/core';
 import { extensions } from '../editor/extensions.js';
 import { tableSize, TABLE_ACTIONS } from '../editor/table.js';
+import { applyColWidths } from '../lib/colwidth.js';
 import { getSession, isOwner, getPost, listPosts, savePost, uploadImage, clean } from '../api.js';
 import { categoryCounts } from '../lib/group.js';
 import { prepareImage } from '../lib/image.js';
@@ -156,6 +157,7 @@ function setupPreview() {
   $('#preview').onclick = () => {
     const body = $('#pv-body');
     body.innerHTML = clean(editor.getHTML());
+    applyColWidths(body);
     body.prepend(h('h1', {}, $('#title').value || '(제목 없음)'));
     $('#pv').hidden = false;
     $('#pv-close').focus();

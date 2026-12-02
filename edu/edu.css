@@ -224,3 +224,12 @@ body.editing{padding-bottom:80px}
 .table-tools button:disabled{opacity:.4;cursor:default}
 .table-tools .danger{color:#B3261E}
 .editor .ProseMirror .selectedCell{background:#E1E6F5}
+
+/* 표 열 너비 끌어서 조절 (에디터) */
+.editor .ProseMirror .tableWrapper{overflow-x:auto}
+.editor .ProseMirror table{table-layout:fixed;border-collapse:collapse}
+.editor .ProseMirror td,.editor .ProseMirror th{position:relative;vertical-align:top}
+.editor .ProseMirror .column-resize-handle{position:absolute;right:-2px;top:0;bottom:-1px;width:4px;background:var(--accent);pointer-events:none;z-index:1}
+.editor .ProseMirror.resize-cursor{cursor:col-resize}
+/* 글 보기: 저장된 열 너비가 있으면 그대로 */
+.prose td[colwidth],.prose th[colwidth]{min-width:0}

@@ -63,3 +63,10 @@ test('표 편집: 행·열 추가와 삭제, 머리글 켜기, 표 삭제', () =
   run('deleteTable'); assert.doesNotMatch(e.getHTML(), /<table/);
   e.destroy();
 });
+
+test('열 너비: 불러온 표의 colwidth를 에디터가 유지', () => {
+  const e = new Editor({ element: document.getElementById('e'), extensions: extensions(),
+    content: '<table><tbody><tr><td colwidth="150"><p>a</p></td><td><p>b</p></td></tr></tbody></table>' });
+  assert.match(e.getHTML(), /colwidth="150"/);
+  e.destroy();
+});

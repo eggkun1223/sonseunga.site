@@ -5,9 +5,9 @@ import createDOMPurify from 'dompurify';
 const CONFIG = {
   ALLOWED_TAGS: ['p', 'h2', 'h3', 'strong', 'em', 's', 'code', 'pre', 'blockquote', 'ul', 'ol', 'li',
     'a', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'br', 'hr'],
-  ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'colspan', 'rowspan'],
+  ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'colspan', 'rowspan', 'colwidth'],
   ALLOWED_URI_REGEXP: /^(?:https?:|mailto:)/i,
-  ADD_URI_SAFE_ATTR: ['colspan', 'rowspan'],
+  ADD_URI_SAFE_ATTR: ['colspan', 'rowspan', 'colwidth'],
   ALLOW_DATA_ATTR: false,
   RETURN_DOM_FRAGMENT: true,
 };
@@ -23,6 +23,10 @@ export function sanitizeHtml(html, { imageOrigin, window: win = globalThis.windo
   const frag = purifierFor(win).sanitize(String(html ?? ''), CONFIG);
   for (const img of [...frag.querySelectorAll('img')]) {
     if (!(img.getAttribute('src') || '').startsWith(imagePrefix)) img.remove();
+  }
+  // 표 열 너비: 숫자(쉼표로 여러 개)만 허용
+  for (const c of frag.querySelectorAll('[colwidth]')) {
+    if (!/^\d{1,4}(,\d{1,4})*$/.test(c.getAttribute('colwidth'))) c.removeAttribute('colwidth');
   }
   for (const a of frag.querySelectorAll('a')) {
     if (a.hasAttribute('href')) {

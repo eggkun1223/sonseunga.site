@@ -3,6 +3,7 @@ import { getSession, isOwner, getPost, listPosts, deletePost, clean } from '../a
 import { formatDate } from '../lib/text.js';
 import { h, $ } from '../ui/dom.js';
 import { showOwnerControls } from '../ui/header.js';
+import { applyColWidths } from '../lib/colwidth.js';
 
 const id = new URLSearchParams(location.search).get('id') || '';
 const state = (msg, withLink = true) =>
@@ -43,6 +44,7 @@ async function main() {
     const { md, y } = formatDate(post.study_date);
     const body = h('div', { class: 'prose' });
     body.innerHTML = clean(post.body_html);
+    applyColWidths(body);
     const ed = owner
       ? h('span', { class: 'ed' },
           h('a', { href: `write.html?id=${encodeURIComponent(post.id)}` }, '수정'),

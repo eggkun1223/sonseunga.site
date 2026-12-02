@@ -10,7 +10,7 @@ import Placeholder from '@tiptap/extension-placeholder';
 
 export const extensions = () => [
   StarterKit.configure({ heading: { levels: [2, 3] } }),
-  Table.configure({ resizable: false }), TableRow, TableHeader, TableCell,
+  Table.configure({ resizable: true, cellMinWidth: 60 }), TableRow, TableHeader, TableCell,
   Image.configure({ inline: false }),
   Link.configure({ openOnClick: false, autolink: true, protocols: ['http', 'https', 'mailto'] }),
   Placeholder.configure({ placeholder: '오늘 공부한 내용을 적어 주세요' }),

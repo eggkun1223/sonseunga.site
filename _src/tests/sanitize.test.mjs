@@ -43,3 +43,10 @@ test('훅이 설정을 오염시키지 않는다: 두 번 불러도 같은 결�
   const html = '<p>x</p><img src=x>';
   assert.equal(s(html), s(html));
 });
+
+test('열 너비: 숫자 colwidth만 남고, 숫자가 아니면 지움, style은 계속 막음', () => {
+  assert.match(s('<table><tbody><tr><td colwidth="150">a</td></tr></tbody></table>'), /<td colwidth="150">/);
+  assert.match(s('<table><tbody><tr><td colspan="2" colwidth="150,200">a</td></tr></tbody></table>'), /colwidth="150,200"/);
+  assert.doesNotMatch(s('<table><tbody><tr><td colwidth="javascript:x">a</td></tr></tbody></table>'), /colwidth/);
+  assert.doesNotMatch(s('<table><tbody><tr><td colwidth="150" style="width:150px">a</td></tr></tbody></table>'), /style=/);
+});
