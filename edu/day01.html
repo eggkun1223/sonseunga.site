@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1일차 요청 한 번의 여정 | 네트워크 실무 30일</title>
+<meta name="description" content="브라우저에 주소를 입력한 순간부터 화면이 뜨기까지 — DNS, TCP, TLS, HTTP와 L3·L4·L7 구분">
+<meta property="og:title" content="1일차 요청 한 번의 여정 | 네트워크 실무 30일">
+<meta property="og:description" content="DNS → TCP → TLS → HTTP, 도메인·IP·포트·프로토콜, L3·L4·L7">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
+<link rel="stylesheet" href="edu.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="logo" href="/index.html">SA<i>.</i></a>
+    <nav>
+      <a href="/index.html#projects">프로젝트</a>
+      <a href="/index.html#ops">구축·운영</a>
+      <a href="/edu/">학습</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <p class="eyebrow">1주차 · DAY 01</p>
+  <h1>요청 한 번의 여정</h1>
+  <p class="lead">브라우저 주소창에 입력한 순간부터 화면이 뜨기까지</p>
+
+  <h2>오늘의 학습 목표</h2>
+  <ol class="goals">
+    <li>브라우저에 주소를 치면 <strong>DNS → TCP → TLS → HTTP</strong> 순서로 무슨 일이 일어나는지 말로 설명할 수 있다.</li>
+    <li><strong>도메인·IP·포트·프로토콜</strong>이 각각 무엇이고 서로 어떻게 연결되는지 안다.</li>
+    <li>실무에서 말하는 <strong>L3·L4·L7</strong>이 무슨 뜻이고, 방화벽·LB·WAF가 어디에 속하는지 감을 잡는다.</li>
+  </ol>
+
+  <h2>핵심 개념: 택배 보내기로 이해하기</h2>
+  <p>웹사이트 접속을 <strong>택배로 물건을 주문하는 일</strong>에 비유해 봅니다.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>택배 세계</th><th>네트워크 세계</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>가게 이름 ("예시몰")</td><td><strong>도메인</strong> (www.example-shop.com)</td><td>사람이 기억하기 쉬운 이름</td></tr>
+      <tr><td>실제 건물 주소</td><td><strong>IP 주소</strong> (예: 203.0.113.10)</td><td>컴퓨터가 실제로 찾아가는 주소</td></tr>
+      <tr><td>건물 안 호수/창구 번호</td><td><strong>포트</strong> (예: 443)</td><td>그 건물 안에서 어떤 창구(서비스)로 갈지</td></tr>
+      <tr><td>주문서 양식·말투</td><td><strong>프로토콜</strong> (HTTP, HTTPS 등)</td><td>주고받는 방식의 약속</td></tr>
+      <tr><td>114 전화번호 안내</td><td><strong>DNS</strong></td><td>이름 → 주소로 바꿔 주는 서비스</td></tr>
+      <tr><td>가게에 전화 걸어 "여보세요" 확인</td><td><strong>TCP 연결</strong></td><td>서로 대화할 준비가 됐는지 확인</td></tr>
+      <tr><td>도청 못 하게 암호로 말하기로 약속</td><td><strong>TLS</strong></td><td>내용을 암호화하는 절차</td></tr>
+      <tr><td>"운동화 280 하나 주세요" → 물건 도착</td><td><strong>HTTP 요청/응답</strong></td><td>실제로 원하는 걸 달라고 하고 받는 것</td></tr>
+    </tbody>
+  </table></div>
+  <blockquote><p><strong>이름(도메인)을 주소(IP)로 바꾸고 → 그 주소의 특정 창구(포트)에 전화를 연결하고(TCP) → 암호화를 약속한 뒤(TLS) → 주문서(HTTP)를 주고받는다.</strong></p></blockquote>
+
+  <h3>전체 흐름 한눈에 보기</h3>
+<pre>[내 브라우저]                                       [예시몰 서버]
+     │
+ ① DNS 조회   "www.example-shop.com의 IP가 뭐야?"
+     │ ──────────► [DNS 서버]
+     │ ◄────────── "203.0.113.10 이야"
+     │
+ ② TCP 연결   203.0.113.10의 443번 포트로 연결 시도
+     │ ── SYN ─────────────────────────────────►│
+     │ ◄──────────────────────────── SYN+ACK ──│
+     │ ── ACK ─────────────────────────────────►│   (3-way handshake)
+     │
+ ③ TLS 협상   "암호화하자" / 인증서 확인 / 암호키 합의
+     │ ◄═══════════════ 인증서 + 키 교환 ══════►│
+     │
+ ④ HTTP 요청  GET / HTTP/1.1  Host: www.example-shop.com
+     │ ═══════════════════════════════════════►│
+     │
+ ⑤ HTTP 응답  HTTP/1.1 200 OK  + HTML
+     │ ◄═══════════════════════════════════════│
+     │
+ ⑥ 브라우저가 HTML을 읽고 이미지·CSS·JS를 추가로 요청 → 화면 완성</pre>
+  <p>(─ 는 평문, ═ 는 암호화된 통신)</p>
+  <p>이 순서가 <strong>장애 분석의 뼈대</strong>입니다. "사이트가 안 열려요"라는 말을 들으면 ①~⑤ 중 <strong>어디서 멈췄는지</strong>를 찾는 게 실무 트러블슈팅의 핵심입니다.</p>
+
+  <h2>상세 설명</h2>
+
+  <h3>1) 클라이언트와 서버, 요청과 응답</h3>
+  <ul>
+    <li><strong>클라이언트(Client)</strong>: 먼저 말을 거는 쪽. 브라우저, 모바일 앱, curl 명령 등.</li>
+    <li><strong>서버(Server)</strong>: 기다리고 있다가 대답하는 쪽. 웹서버(Nginx, Apache), WAS(Tomcat 등), DB.</li>
+    <li><strong>요청(Request)</strong>: 클라이언트 → 서버로 가는 메시지</li>
+    <li><strong>응답(Response)</strong>: 서버 → 클라이언트로 돌아오는 메시지</li>
+  </ul>
+  <div class="callout warn"><strong>⚠️ 자주 하는 오해</strong><p>"서버 = 비싼 컴퓨터"가 아닙니다. <strong>역할</strong>의 이름입니다. WAS는 브라우저 입장에선 서버지만, DB에 질문할 때는 <strong>DB의 클라이언트</strong>가 됩니다.</p></div>
+<pre>브라우저 ──요청──► WEB ──요청──► WAS ──요청──► DB
+ (클라)          (서버/클라)     (서버/클라)    (서버)</pre>
+  <p>3-Tier 구성에서 가운데 장비들은 양쪽 역할을 다 합니다.</p>
+
+  <h3>2) 도메인 · IP · 포트 · 프로토콜의 관계</h3>
+<pre>https://www.example-shop.com:443/products?id=7
+└─┬─┘   └────────┬─────────┘ └┬┘└───┬───┘└─┬─┘
+프로토콜        도메인         포트  경로   쿼리</pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>요소</th><th>역할</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td><strong>프로토콜</strong></td><td>어떤 약속으로 대화할지</td><td><code>https</code>면 기본 포트 443, <code>http</code>면 80</td></tr>
+      <tr><td><strong>도메인</strong></td><td>사람용 이름</td><td>DNS가 IP로 바꿔 줌</td></tr>
+      <tr><td><strong>포트</strong></td><td>서버 안 어떤 프로그램에게 갈지</td><td>생략하면 프로토콜의 기본 포트</td></tr>
+      <tr><td><strong>경로/쿼리</strong></td><td>서버에게 "무엇을" 달라는지</td><td>HTTP 단계에서 쓰임</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>포트가 왜 필요할까?</strong> 서버 한 대(IP 하나)에 웹서버, SSH, DB가 동시에 떠 있을 수 있습니다. IP는 "건물", 포트는 "창구"입니다.</p>
+<pre>IP 203.0.113.10 (건물 하나)
+ ├─ 22번 창구   → SSH (원격 접속)
+ ├─ 80번 창구   → HTTP 웹서버
+ ├─ 443번 창구  → HTTPS 웹서버
+ └─ 3306번 창구 → MySQL DB</pre>
+  <div class="callout warn"><strong>⚠️ 헷갈리는 지점</strong>
+    <ul>
+      <li>주소창에 포트를 안 쓰는 건 <strong>포트가 없어서가 아니라 기본값(443/80)이 자동으로 붙기 때문</strong>입니다.</li>
+      <li>도메인 하나가 꼭 서버 하나는 아닙니다. 하나의 IP에 여러 도메인이 붙을 수도 있고(그래서 HTTP의 <code>Host</code> 헤더가 중요), 하나의 도메인이 여러 IP를 가질 수도 있습니다.</li>
+      <li><strong>통신의 진짜 단위는 "IP + 포트 + 프로토콜" 조합</strong>입니다. 방화벽 정책에 늘 이 세 가지를 적는 이유입니다.</li>
+    </ul>
+  </div>
+
+  <h3>3) ① DNS 조회 — 이름을 주소로</h3>
+  <p>브라우저는 <code>www.example-shop.com</code>이라는 글자로는 아무 데도 갈 수 없어서, 먼저 IP를 알아냅니다.</p>
+<pre>브라우저 캐시 → OS 캐시 → hosts 파일 → 설정된 DNS 서버(통신사/회사/클라우드)
+                                         └→ 모르면 루트 → .com → example-shop.com 담당 서버 순으로 물어봄</pre>
+  <p>한 번 알아낸 결과는 <strong>TTL</strong>(유효기간) 동안 캐시에 저장됩니다. 그래서 도메인의 IP를 바꿔도 바로 반영되지 않는 일이 생깁니다. (5일차에 깊게)</p>
+  <div class="callout tip"><strong>💡 실무 포인트</strong><p>DNS 단계 실패 시 브라우저에 <code>DNS_PROBE_FINISHED_NXDOMAIN</code> 같은 메시지가 뜹니다. <strong>서버까지 가 보지도 못한 상태</strong>라서 서버를 아무리 봐도 원인이 안 나옵니다.</p></div>
+
+  <h3>4) ② TCP 연결 — 대화 채널 열기</h3>
+  <p>IP를 알았으니 그 IP의 443번 포트에 "연결"을 시도합니다. TCP는 <strong>신뢰성 있는 통신</strong>(빠짐없이, 순서대로)을 보장하는 규칙이고, 시작할 때 <strong>3-way handshake</strong>라는 인사를 세 번 나눕니다.</p>
+<pre>클라이언트                     서버
+   │ ── SYN ("연결할래?") ──────► │
+   │ ◄── SYN+ACK ("좋아, 너도?")─ │
+   │ ── ACK ("응, 시작하자") ───► │
+   │        연결 완료(ESTABLISHED)  │</pre>
+  <ul>
+    <li>이 인사가 안 끝나면 HTTP 단계로 넘어가지 못합니다.</li>
+    <li><strong>방화벽이 막는 것도 주로 여기</strong>입니다. 443 포트가 안 열려 있으면 SYN이 중간에서 버려집니다.</li>
+  </ul>
+  <div class="callout tip"><strong>💡 미리 보기</strong><p>3일차에 "Connection timed out"(중간에 막힘)과 "Connection refused"(서버엔 갔는데 포트가 닫힘)를 구분하는 법을 배웁니다. 오늘은 "<strong>TCP 연결 실패 = 길이 막혔거나 창구가 닫혔다</strong>" 정도로 기억합니다.</p></div>
+
+  <h3>5) ③ TLS — 암호화 약속 (HTTPS일 때만)</h3>
+  <p><code>https://</code>로 접속하면 TCP 연결 직후 <strong>TLS handshake</strong>를 합니다.</p>
+  <ol>
+    <li><strong>서버 신원 확인</strong>: 서버가 <strong>인증서</strong>를 보여 줌 → 브라우저가 "진짜 www.example-shop.com이 맞나?" 확인</li>
+    <li><strong>암호화 방식 합의</strong>: 어떤 암호 알고리즘을 쓸지 정함</li>
+    <li><strong>암호키 교환</strong>: 이후 대화를 암호화할 키를 안전하게 나눠 가짐</li>
+  </ol>
+  <div class="callout warn"><strong>⚠️ 자주 하는 오해</strong><p>"HTTPS = 다른 통신"이 아닙니다. <strong>HTTPS = HTTP + TLS 포장지</strong>입니다. 안의 HTTP 메시지는 똑같고, 그걸 암호화 봉투에 넣어 보낼 뿐입니다.</p></div>
+  <p>이 단계 실패 예: 인증서 만료 → 브라우저에 "연결이 비공개로 설정되어 있지 않습니다" 경고. TCP까지는 성공했다는 뜻입니다. (23일차에 자세히)</p>
+
+  <h3>6) ④⑤ HTTP 요청과 응답 — 드디어 본론</h3>
+<pre>[요청]
+GET /products?id=7 HTTP/1.1
+Host: www.example-shop.com
+User-Agent: Mozilla/5.0 ...
+Accept: text/html
+
+[응답]
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Content-Length: 5120
+
+&lt;html&gt; ... 상품 페이지 ... &lt;/html&gt;</pre>
+  <ul>
+    <li><code>GET</code> = "보여 줘"라는 <strong>메서드</strong></li>
+    <li><code>200 OK</code> = "성공"이라는 <strong>상태코드</strong>. 404(없음), 500(서버 에러), 502(중간 장비가 뒤 서버한테 제대로 못 받음) 등. (6일차에 전부)</li>
+    <li>웹페이지 하나는 보통 <strong>요청 수십 개</strong>로 완성됩니다. HTML을 받고, 그 안의 이미지·CSS·JS를 또 요청합니다.</li>
+  </ul>
+  <div class="callout tip"><strong>💡 중요한 구분</strong><p>HTTP 응답 코드가 <strong>돌아왔다면</strong> DNS·TCP·TLS는 전부 성공한 것입니다. 502/503이 떴다면 "네트워크 길"은 뚫려 있고, 문제는 서버 쪽 애플리케이션이나 그 뒤 연결입니다. <strong>에러 메시지 종류만 보고도 몇 단계에서 멈췄는지 알 수 있습니다.</strong></p></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>증상</th><th>멈춘 단계</th><th>먼저 볼 곳</th></tr></thead>
+    <tbody>
+      <tr><td>"사이트를 찾을 수 없음"</td><td>① DNS</td><td>도메인 레코드, DNS 설정</td></tr>
+      <tr><td>한참 로딩하다 시간 초과</td><td>② TCP</td><td>방화벽·보안그룹, 경로</td></tr>
+      <tr><td>"연결이 거부됨"</td><td>② TCP</td><td>서버 포트 리스닝 여부</td></tr>
+      <tr><td>인증서 경고</td><td>③ TLS</td><td>인증서 만료·도메인 불일치</td></tr>
+      <tr><td>404 / 500 / 502 / 503</td><td>④⑤ HTTP</td><td>웹서버·WAS·앱 로그</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>7) 실무에서 쓰는 L3 · L4 · L7 구분</h3>
+  <p>"그건 L4에서 처리해요", "L7 LB 써야 돼요"의 L은 <strong>Layer(계층)</strong>입니다. 네트워크 통신을 층으로 나눈 모델(OSI 7계층, 2일차)에서 몇 번째 층인지를 말합니다. 핵심 질문은 하나입니다.</p>
+  <blockquote><p><strong>"이 장비는 패킷의 어디까지 들여다보고 판단하나?"</strong></p></blockquote>
+<pre>┌─────────────────────────────────────────────┐
+│ L7 (응용)  : HTTP 내용 — URL, 헤더, 쿠키, 본문  │ ← "주문서 내용"까지 읽음
+├─────────────────────────────────────────────┤
+│ L4 (전송)  : TCP/UDP + 포트 번호               │ ← "몇 번 창구인지"까지 봄
+├─────────────────────────────────────────────┤
+│ L3 (네트워크): IP 주소                         │ ← "어느 건물 주소인지"만 봄
+└─────────────────────────────────────────────┘</pre>
+  <ul>
+    <li><strong>L3</strong> = 송장의 <strong>주소</strong>만 보고 분류하는 택배 터미널</li>
+    <li><strong>L4</strong> = 주소 + <strong>"3층 고객센터 창구"</strong>까지 보고 분류</li>
+    <li><strong>L7</strong> = 상자를 <strong>열어서 내용물</strong>까지 확인하는 세관</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <thead><tr><th>계층</th><th>보는 정보</th><th>대표 장비/기능</th><th>판단 예시</th></tr></thead>
+    <tbody>
+      <tr><td><strong>L3</strong></td><td>출발지·목적지 IP</td><td>라우터, L3 스위치</td><td>"10.0.1.0/24 대역은 저쪽 길로 보내"</td></tr>
+      <tr><td><strong>L4</strong></td><td>IP + 프로토콜 + 포트</td><td>방화벽, 보안그룹, L4 로드밸런서</td><td>"443번은 허용, 22번은 차단" / "443 요청을 서버 3대에 나눠"</td></tr>
+      <tr><td><strong>L7</strong></td><td>HTTP 내용(URL, 헤더, 쿠키, 본문)</td><td>L7 로드밸런서, <strong>WAF</strong>, 리버스 프록시</td><td>"/api/*는 API 서버로" / "본문에 <code>' OR 1=1--</code> 있으면 차단"</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><strong>⚠️ 가장 헷갈리는 지점: 방화벽 vs WAF</strong>
+    <ul>
+      <li><strong>방화벽(L3/L4)</strong>: "누가(IP) 어느 문(포트)으로 들어오는가"만 봅니다. 443이 열려 있으면 그 안에 <strong>해킹 코드가 들어 있어도 통과</strong>시킵니다. 봉투만 보고 내용은 안 읽는 경비원.</li>
+      <li><strong>WAF(L7)</strong>: Web Application Firewall. 443으로 들어온 <strong>HTTP 요청 내용을 열어 보고</strong> SQL Injection 같은 공격 패턴을 찾아 막습니다. 편지를 뜯어 읽는 검열관.</li>
+      <li>그래서 <strong>둘은 대체 관계가 아니라 함께 쓰는 관계</strong>입니다. (24~25일차)</li>
+    </ul>
+  </div>
+  <div class="callout warn"><strong>⚠️ 또 하나의 함정: HTTPS와 L7 장비</strong><p>L7 장비가 내용을 보려면 <strong>암호를 풀어야</strong> 합니다. 그래서 L7 LB나 WAF에는 <strong>인증서를 등록</strong>해 TLS를 그 장비에서 복호화하는 경우가 많습니다. L4 장비는 암호화된 그대로 넘겨도 포트만 보면 되니 인증서가 필요 없습니다. "WAF 도입할 때 왜 인증서를 달라고 하지?"의 답이 이것입니다.</p></div>
+
+  <h2>예시몰에 적용하기</h2>
+  <p>예시몰의 과정 시작 시점 구성입니다. 앞으로 30일 동안 여기에 하나씩 붙여 나갑니다.</p>
+<pre>사용자 브라우저
+     │ https://www.example-shop.com
+     ▼
+ [DNS] www.example-shop.com → 203.0.113.10 (WEB 서버의 공인 IP, 예시)
+     │
+     ▼ TCP 443
+┌──────────────── 퍼블릭 클라우드 VPC ────────────────┐
+│  [WEB 서버]  Nginx, 443 리스닝, TLS 인증서 보유         │
+│      │ HTTP 8080                                    │
+│      ▼                                              │
+│  [WAS 서버]  애플리케이션, 8080 리스닝                  │
+│      │ TCP 3306                                     │
+│      ▼                                              │
+│  [DB 서버]   MySQL, 3306 리스닝                      │
+└─────────────────────────────────────────────────────┘</pre>
+  <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>예시몰에서 확인할 것</th><th>문제 시 증상</th></tr></thead>
+    <tbody>
+      <tr><td>① DNS</td><td><code>www.example-shop.com</code>의 A 레코드가 WEB의 공인 IP를 가리키는가</td><td>사이트를 찾을 수 없음</td></tr>
+      <tr><td>② TCP</td><td>인터넷 → WEB <strong>TCP 443</strong> 허용? WEB이 443 리스닝 중?</td><td>시간 초과 / 연결 거부</td></tr>
+      <tr><td>③ TLS</td><td>WEB의 인증서가 <code>www.example-shop.com</code>용이고 만료되지 않았나</td><td>인증서 경고</td></tr>
+      <tr><td>④⑤ HTTP</td><td>Nginx → WAS(8080), WAS → DB(3306) 내부 통신이 되는가</td><td>502, 500</td></tr>
+    </tbody>
+  </table></div>
+  <p>앞으로 붙일 것들을 계층별로 미리 배치하면:</p>
+  <ul>
+    <li><strong>L3</strong>: VPC 대역·서브넷·라우팅 (2~3주차)</li>
+    <li><strong>L4</strong>: 방화벽·보안그룹, L4 LB (3~4주차)</li>
+    <li><strong>L7</strong>: L7 LB, 인증서(TLS), WAF (4주차)</li>
+  </ul>
+  <p>지금 구성은 WEB 한 대가 인터넷에 그대로 노출돼 있고, 앞단에 LB도 WAF도 없습니다. <strong>"이 구성의 약점이 뭘까?"</strong>를 기억해 두세요.</p>
+
+  <h2>직접 해 보기</h2>
+  <p>예시몰은 가상 도메인이라 실제로 조회되지 않으니, 테스트용 도메인 <code>example.com</code>으로 실습합니다. Windows는 명령 프롬프트(cmd), Mac/Linux는 터미널.</p>
+
+  <h3>실습 1. DNS 조회 (① 단계)</h3>
+<pre><code>nslookup example.com</code></pre>
+  <p>예상 결과(형태):</p>
+<pre>Server:   (내가 쓰는 DNS 서버)
+Address:  (그 DNS 서버 IP)
+
+Non-authoritative answer:
+Name:    example.com
+Addresses: (IPv6 주소들)
+           (IPv4 주소들)</pre>
+  <p>"이름이 IP로 바뀌었다"가 ① 단계 성공입니다. <code>Non-authoritative</code>는 원본 담당 서버가 아니라 캐시된 답이라는 뜻입니다.</p>
+
+  <h3>실습 2. 전체 여정을 눈으로 보기 (②③④⑤)</h3>
+<pre><code>curl -v https://example.com</code></pre>
+  <p>출력에서 아래 줄들을 찾아보세요. 순서가 오늘 배운 여정 그대로입니다.</p>
+<pre>*   Trying 23.x.x.x:443...                  ← DNS로 얻은 IP의 443 포트로
+* Connected to example.com (...) port 443  ← ② TCP 연결 성공
+* SSL connection using TLSv1.3 / ...       ← ③ TLS 협상 완료
+* Server certificate:
+*  subject: CN=*.example.com ...           ← 서버가 보여 준 인증서
+&gt; GET / HTTP/1.1                           ← ④ 요청 ( &gt; 는 내가 보낸 것)
+&gt; Host: example.com
+&lt; HTTP/1.1 200 OK                          ← ⑤ 응답 ( &lt; 는 받은 것)
+&lt; Content-Type: text/html</pre>
+  <p>정확한 IP·TLS 버전·인증서 정보는 환경마다 다를 수 있습니다. <strong>줄의 순서와 의미</strong>에 집중합니다.</p>
+
+  <h3>실습 3. 일부러 실패시켜 보기</h3>
+<pre><code>curl -v https://this-domain-does-not-exist-12345.com</code></pre>
+  <p><code>Could not resolve host</code> 비슷한 메시지가 나옵니다. <strong>① DNS 단계에서 멈춘 것</strong>이고, TCP·TLS·HTTP 줄이 하나도 안 찍힌 걸 확인합니다.</p>
+
+  <h3>생각 과제</h3>
+  <p>curl 결과에 <code>Connected to</code>는 찍혔는데 그 뒤로 아무것도 안 나오고 멈췄다면, 어느 단계를 의심해야 할까요? (2일차 해설에서)</p>
+
+  <h2>오늘의 핵심 요약</h2>
+  <ol class="summary">
+    <li>웹 접속은 <strong>DNS(이름→IP) → TCP(연결) → TLS(암호화) → HTTP(요청/응답)</strong> 순서로 진행된다.</li>
+    <li>통신 대상은 <strong>IP + 포트 + 프로토콜</strong> 조합으로 정해지며, 도메인은 사람용 별명이다.</li>
+    <li><strong>에러 종류만 봐도 어느 단계에서 멈췄는지</strong> 알 수 있다 (찾을 수 없음=DNS, 시간초과/거부=TCP, 인증서 경고=TLS, 4xx/5xx=HTTP).</li>
+    <li><strong>L3는 IP, L4는 포트, L7은 HTTP 내용</strong>까지 보고 판단한다.</li>
+    <li>방화벽(L4)은 문만 지키고, <strong>WAF(L7)는 내용을 읽어</strong> 웹 공격을 막는다 — 그래서 WAF에는 TLS를 풀기 위한 인증서가 필요한 경우가 많다.</li>
+  </ol>
+
+  <h2>확인 문제</h2>
+  <div class="quiz">
+    <div class="q"><p><span class="tag">개념</span><strong>Q1.</strong> 다음을 실제 접속 순서대로 나열하세요.<br>(가) TLS handshake (나) HTTP 요청 (다) DNS 조회 (라) TCP 3-way handshake</p><p class="pending">정답·해설은 <a href="day02.html">2일차</a> 첫 부분에서 공개</p></div>
+    <div class="q"><p><span class="tag">개념</span><strong>Q2.</strong> <code>https://www.example-shop.com/cart</code>에 접속할 때 주소창에 포트를 적지 않았습니다. 실제로 몇 번 포트로 연결될까요? 그 이유는?</p><p class="pending">정답·해설은 <a href="day02.html">2일차</a> 첫 부분에서 공개</p></div>
+    <div class="q"><p><span class="tag">상황</span><strong>Q3.</strong> 예시몰 사용자가 "브라우저에 '연결이 비공개로 설정되어 있지 않습니다' 경고가 떠요"라고 문의했습니다. ①~⑤ 중 어느 단계까지는 성공한 것이고, 무엇을 먼저 확인해야 할까요?</p><p class="pending">정답·해설은 <a href="day02.html">2일차</a> 첫 부분에서 공개</p></div>
+    <div class="q"><p><span class="tag">상황</span><strong>Q4.</strong> 예시몰 방화벽에서 인터넷 → WEB 서버 TCP 443을 허용해 두었습니다. 공격자가 상품 검색창에 SQL Injection 코드를 넣어 보냈습니다. 이 방화벽이 막을 수 있을까요? 계층 관점에서 설명하세요.</p><p class="pending">정답·해설은 <a href="day02.html">2일차</a> 첫 부분에서 공개</p></div>
+    <div class="q"><p><span class="tag">상황</span><strong>Q5.</strong> 예시몰 접속 시 <code>502 Bad Gateway</code>가 떴습니다. A는 "DNS가 잘못됐다", B는 "Nginx 뒤 WAS 쪽 문제 같다"고 합니다. 누구의 추측이 더 타당하고, 왜 그런가요?</p><p class="pending">정답·해설은 <a href="day02.html">2일차</a> 첫 부분에서 공개</p></div>
+  </div>
+
+  <h2>내일 예고</h2>
+  <p><strong>2일차: OSI 7계층과 TCP/IP 4계층</strong> — L3·L4·L7의 "L"이 정확히 무엇인지, 데이터가 계층을 지날 때 어떻게 포장(캡슐화)되는지.</p>
+
+  <nav class="day-nav">
+    <a href="./">← 목차</a>
+    <a class="next" href="day02.html">2일차 →</a>
+  </nav>
+</main>
+
+<footer>손승아 · 네트워크 실무 30일 학습 노트</footer>
+</body>
+</html>
