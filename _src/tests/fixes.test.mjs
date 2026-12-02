@@ -44,3 +44,10 @@ test('edu.css: 목록·이전/다음·칩의 긴 글자는 칸 안에서 줄바�
   const css = readFileSync(new URL('../../edu/edu.css', import.meta.url), 'utf8');
   for (const sel of ['.gpost h3', '.pn a b', '.cat']) assert.ok(css.includes(sel) && /overflow-wrap:\s*anywhere/.test(css.slice(css.lastIndexOf(sel))), sel);
 });
+
+test('edu.css: 글 본문 링크는 남색 밑줄로 링크처럼 보임', () => {
+  const css = readFileSync(new URL('../../edu/edu.css', import.meta.url), 'utf8');
+  const rule = (css.match(/\.prose a\s*\{([^}]*)\}/) || [])[1] || '';
+  assert.match(rule, /color:\s*var\(--navy\)/);
+  assert.match(rule, /text-decoration:\s*underline/);
+});
