@@ -314,3 +314,9 @@ nav{display:flex;justify-content:space-between;align-items:center;height:76px;bo
 .menu a.on{color:var(--navy);font-weight:800;position:relative}
 .menu a.on:after{content:"";position:absolute;left:0;right:0;bottom:-27px;height:2px;background:var(--navy)}
 @media (max-width:640px){.menu a.on:after{bottom:-23px}}
+
+/* 헤더 고정: 스크롤해도 맨 위에 남는다. 흰 바탕을 화면 가로 끝까지 깐다 */
+:root{--hdr:77px}
+@media (max-width:640px){:root{--hdr:65px}}
+body>header{position:sticky;top:0;z-index:30;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
+[id]{scroll-margin-top:calc(var(--hdr) + 16px)}

@@ -58,3 +58,18 @@ for (const f of ['edu/index.html', 'edu/post.html']) {
     assert.match(html, /<button [^>]*data-owner[^>]*>로그아웃<\/button>|<button [^>]*>로그아웃<\/button>/);
   });
 }
+
+test('style.css: 헤더는 위에 고정되고, 바로가기 위치가 헤더에 가리지 않음', () => {
+  const css = readFileSync(join(SITE, 'assets/style.css'), 'utf8');
+  const rule = (css.match(/body\s*>\s*header\s*\{([^}]*)\}/) || [])[1] || '';
+  assert.match(rule, /position:\s*sticky/);
+  assert.match(rule, /top:\s*0/);
+  assert.match(rule, /background/);
+  assert.match(css, /scroll-margin-top:\s*calc\(var\(--hdr\)/);
+});
+
+test('edu.css: 글쓰기 도구줄은 고정 헤더 아래에 붙음', () => {
+  const css = readFileSync(join(SITE, 'edu/edu.css'), 'utf8');
+  assert.match(css, /\.toolbar\s*\{[^}]*top:\s*var\(--hdr\)/);
+  assert.match(css, /\.table-tools\s*\{[^}]*top:\s*calc\(var\(--hdr\)/);
+});
