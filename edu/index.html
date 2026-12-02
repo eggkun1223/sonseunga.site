@@ -10,8 +10,8 @@
 <meta property="og:description" content="매일 공부한 내용을 정리해 둔 노트">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
 <link rel="stylesheet" href="../assets/style.css?v=96520d95">
-<link rel="stylesheet" href="edu.css?v=489d65af">
-<script src="assets/list.js?v=d2a49a7c" defer></script>
+<link rel="stylesheet" href="edu.css?v=455f3a68">
+<script src="assets/list.js?v=02d9e62d" defer></script>
 </head>
 <body>
 <header class="wrap"><nav>
@@ -22,7 +22,7 @@
 <main class="wrap">
 <div class="bhead">
 <div><p class="tag">학습</p><h1>공부 기록</h1><p class="one">매일 공부한 내용을 정리해 둔 노트</p></div>
-<div class="admin-bar"><a class="admin" href="login.html" data-guest hidden>관리자 로그인</a><button type="button" class="admin" data-owner data-logout hidden>로그아웃</button><a class="wbtn" href="write.html" data-owner hidden>+ 글쓰기</a></div>
+<div class="admin-bar"><a class="admin" href="login.html" data-guest hidden>관리자 로그인</a><button type="button" class="admin" data-owner data-logout hidden>로그아웃</button><button type="button" class="admin pub" id="publish-all" data-owner hidden>임시저장 모두 발행</button><a class="wbtn" href="write.html" data-owner hidden>+ 글쓰기</a></div>
 </div>
 <div class="cats" id="cats"></div>
 <div class="board">
@@ -37,5 +37,9 @@
 </aside>
 </div>
 </main>
+<div class="confirm" id="confirm-all" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-all-t">
+<div class="confirm-box"><p id="confirm-all-t">임시저장 글을 모두 발행할까요?</p><p class="confirm-sub">발행하면 방문자에게 바로 보여요. 한 글씩 다시 임시저장으로 돌릴 수는 있어요.</p>
+<div class="confirm-bt"><button type="button" id="confirm-all-no">취소</button><button type="button" class="fill" id="confirm-all-yes">모두 발행</button></div></div>
+</div>
 </body>
 </html>

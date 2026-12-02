@@ -1,7 +1,7 @@
 // 학습 목록: 위 = 주제 칩, 가운데 = 날짜별 묶음, 옆 = 달력·월별. 필터는 ?c=&d=&m= 로 주소에 남긴다.
-import { getSession, isOwner, listPosts } from '../api.js';
+import { getSession, isOwner, listPosts, publishPosts } from '../api.js';
 import { showOwnerControls } from '../ui/header.js';
-import { groupByDate, filterPosts, categoryCounts, monthCounts, parseFilter } from '../lib/group.js';
+import { groupByDate, filterPosts, categoryCounts, monthCounts, parseFilter, draftIds } from '../lib/group.js';
 import { monthGrid } from '../lib/calendar.js';
 import { formatDate, todayKST } from '../lib/text.js';
 import { h, $ } from '../ui/dom.js';
@@ -87,7 +87,47 @@ function renderMonths() {
   }));
 }
 
+let owner = false;
+
+function renderPublishAll() {
+  const n = draftIds(posts).length;
+  const btn = $('#publish-all');
+  btn.hidden = !owner || n === 0;
+  btn.textContent = `임시저장 ${n}개 모두 발행`;
+}
+
+function askPublishAll(n) {
+  const box = $('#confirm-all');
+  $('#confirm-all-t').textContent = `임시저장 글 ${n}개를 모두 발행할까요?`;
+  box.hidden = false;
+  $('#confirm-all-no').focus();
+  return new Promise((resolve) => {
+    const done = (v) => { box.hidden = true; resolve(v); };
+    $('#confirm-all-no').onclick = () => done(false);
+    $('#confirm-all-yes').onclick = () => done(true);
+    box.onkeydown = (e) => { if (e.key === 'Escape') done(false); };
+  });
+}
+
+async function publishAll() {
+  const ids = draftIds(posts);
+  if (!ids.length || !(await askPublishAll(ids.length))) return;
+  const btn = $('#publish-all');
+  btn.disabled = true;
+  btn.textContent = '발행하는 중…';
+  try {
+    await publishPosts(ids);
+    posts = await listPosts();
+    render();
+  } catch {
+    btn.textContent = '발행하지 못했어요. 다시 로그인한 뒤 시도해 주세요';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 function render() {
+  renderPublishAll();
   renderCats();
   renderList();
   renderCalendar();
@@ -105,7 +145,9 @@ async function main() {
   $('#prev').onclick = () => shiftMonth(-1);
   $('#next').onclick = () => shiftMonth(1);
   try {
-    showOwnerControls(isOwner(await getSession()));
+    owner = isOwner(await getSession());
+    showOwnerControls(owner);
+    $('#publish-all').onclick = publishAll;
     posts = await listPosts();
     $('#side').hidden = false;
     render();

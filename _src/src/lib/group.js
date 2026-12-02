@@ -52,3 +52,6 @@ export function parseFilter(params) {
     month: /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : '',
   };
 }
+
+// 일괄 발행 대상: 임시저장 글의 id
+export const draftIds = (posts) => posts.filter((p) => p.status === 'draft').map((p) => p.id);

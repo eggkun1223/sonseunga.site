@@ -59,3 +59,12 @@ export async function uploadImage(blob) {
   fail(error);
   return client.storage.from(BUCKET).getPublicUrl(key).data.publicUrl;
 }
+
+// 임시저장 글 여러 개를 한 번에 발행 (RLS가 주인만 허용). 실제로 바뀐 개수를 돌려준다.
+export async function publishPosts(ids) {
+  if (!ids.length) return 0;
+  const { data, error } = await client.from('posts').update({ status: 'published' })
+    .in('id', ids).eq('status', 'draft').select('id');
+  fail(error);
+  return data.length;
+}
