@@ -16,3 +16,9 @@ test('excerptFromHtml: 엔티티 &lt; &amp; 복원', () => {
 test('formatDate', () => {
   assert.deepEqual(formatDate('2026-12-04'), { md: '12.04', y: '2026' });
 });
+
+import { todayKST } from '../src/lib/text.js';
+test('todayKST: UTC 16시는 한국 다음 날', () => {
+  assert.equal(todayKST(new Date('2026-12-02T16:00:00Z')), '2026-12-03');
+  assert.equal(todayKST(new Date('2026-12-02T14:59:00Z')), '2026-12-02');
+});

@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>네트워크 실무 30일 | 손승아</title>
-<meta name="description" content="클라우드 인프라 실무자를 위한 네트워크 30일 학습 노트 — DNS·TCP부터 VPC, 방화벽, 로드밸런서, 인증서, WAF까지.">
-<meta property="og:title" content="네트워크 실무 30일 | 손승아">
-<meta property="og:description" content="DNS·TCP부터 VPC, 방화벽, 로드밸런서, 인증서, WAF까지 — 30일 학습 노트">
+<title>공부 기록 | 손승아</title>
+<meta name="description" content="손승아가 매일 공부한 내용을 정리해 둔 노트">
+<meta property="og:title" content="공부 기록 | 손승아">
+<meta property="og:description" content="매일 공부한 내용을 정리해 둔 노트">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
-<link rel="stylesheet" href="edu.css">
+<link rel="stylesheet" href="../assets/style.css?v=96520d95">
+<link rel="stylesheet" href="edu.css?v=14b27779">
+<script src="assets/list.js?v=8b0cbe72" defer></script>
 </head>
 <body>
 <header class="wrap"><nav>
@@ -16,79 +18,23 @@
 <div class="mid">SON SEUNGA</div>
 <div class="menu"><a href="../index.html#projects">프로젝트</a><a href="../index.html#ops">구축·운영</a><a href="../index.html#career">경력</a><a href="../index.html#contact">연락처</a><a class="on" href="./">학습</a></div>
 </nav></header>
-
-<main>
-  <p class="eyebrow">STUDY NOTE</p>
-  <h1>네트워크 실무 30일</h1>
-  <p class="lead">요청 한 번의 여정부터 WAF 도입까지. 가상 쇼핑몰 <strong>예시몰</strong>(www.example-shop.com)에 대역 설계, 방화벽, 로드밸런서, 인증서, WAF를 하나씩 붙여 가며 완성하는 실무 위주 커리큘럼입니다.</p>
-
-  <!-- 진도: 완료한 일차 수를 DONE 값에 맞춰 바꾸세요 -->
-  <div class="progress">
-    <strong>진도 1 / 30일</strong>
-    <div class="bar"><i style="width: 3.3%"></i></div>
-  </div>
-
-  <section class="week">
-    <h2>1주차 <small>네트워크의 기본 동작</small></h2>
-    <ul class="days">
-      <li><a class="day" href="day01.html"><span class="num">DAY 01</span><span><span class="title">요청 한 번의 여정 <span class="badge done">완료</span></span><span class="desc">DNS → TCP → TLS → HTTP, 도메인·IP·포트·프로토콜, L3·L4·L7</span></span></a></li>
-      <li><div class="day locked"><span class="num">DAY 02</span><span><span class="title">OSI 7계층과 TCP/IP 4계층</span><span class="desc">데이터 단위, 캡슐화, MAC과 IP, 장비별 계층</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 03</span><span><span class="title">TCP와 UDP</span><span class="desc">3-way handshake, 연결 상태, timed out vs refused</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 04</span><span><span class="title">포트와 서비스</span><span class="desc">필수 포트표, ss·netstat, 0.0.0.0과 127.0.0.1</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 05</span><span><span class="title">DNS 심화</span><span class="desc">재귀·반복 질의, 레코드 종류, TTL, nslookup·dig</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 06</span><span><span class="title">HTTP 구조</span><span class="desc">메서드, 상태코드 원인 분석, 주요 헤더, curl -v</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 07</span><span><span class="title">1주차 종합 복습</span><span class="desc">요약표 + 예시몰 장애 시나리오 10문제</span></span></div></li>
-    </ul>
-  </section>
-
-  <section class="week">
-    <h2>2주차 <small>IP 주소와 대역 설계</small></h2>
-    <ul class="days">
-      <li><div class="day locked"><span class="num">DAY 08</span><span><span class="title">IPv4 기초</span><span class="desc">2진수 변환, 공인·사설 IP, 특수 주소</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 09</span><span><span class="title">CIDR와 서브넷 계산</span><span class="desc">프리픽스, 호스트 수 계산, 클라우드 예약 IP</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 10</span><span><span class="title">대역 설계 실습</span><span class="desc">예시몰 VPC·서브넷 설계, 대역 겹침 문제</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 11</span><span><span class="title">라우팅</span><span class="desc">라우팅 테이블, 0.0.0.0/0, longest prefix match</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 12</span><span><span class="title">NAT</span><span class="desc">SNAT·DNAT, 1:1 NAT, NAT Gateway</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 13</span><span><span class="title">2주차 종합 복습</span><span class="desc">서브넷 계산 시험 + 대역 설계 과제</span></span></div></li>
-    </ul>
-  </section>
-
-  <section class="week">
-    <h2>3주차 <small>클라우드 네트워크 구성 요소</small></h2>
-    <ul class="days">
-      <li><div class="day locked"><span class="num">DAY 14</span><span><span class="title">VPC 개념</span><span class="desc">리전·AZ, VPC·서브넷·라우팅 테이블, CSP 용어 비교</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 15</span><span><span class="title">Public / Private Subnet</span><span class="desc">인터넷 게이트웨이, WEB·WAS·DB 배치</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 16</span><span><span class="title">공인 IP와 방화벽 정책</span><span class="desc">정책 구성 요소, 최소 권한, 정책표 작성</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 17</span><span><span class="title">VPC 간 연결</span><span class="desc">Peering, 전이적 라우팅, Transit Gateway</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 18</span><span><span class="title">VPN과 전용회선</span><span class="desc">IPsec VPN, SSL VPN, 선택 기준</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 19</span><span><span class="title">관리 접속 설계</span><span class="desc">배스천 호스트, 접근제어, 관리망 분리</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 20</span><span><span class="title">3주차 종합 복습</span><span class="desc">구성도 해설 + 오류 찾기</span></span></div></li>
-    </ul>
-  </section>
-
-  <section class="week">
-    <h2>4주차 <small>보안과 트래픽 분산</small></h2>
-    <ul class="days">
-      <li><div class="day locked"><span class="num">DAY 21</span><span><span class="title">보안 계층 비교</span><span class="desc">Security Group·NACL·방화벽, Stateful vs Stateless</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 22</span><span><span class="title">로드밸런서</span><span class="desc">L4·L7 LB, 헬스체크, sticky, X-Forwarded-For</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 23</span><span><span class="title">HTTPS와 인증서</span><span class="desc">TLS handshake, 인증서 체인, CSR, SSL 오프로딩</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 24</span><span><span class="title">WAF 원리</span><span class="desc">리버스 프록시, OWASP Top 10, 탐지·차단 모드</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 25</span><span><span class="title">WAF 도입 실전 절차</span><span class="desc">원본 등록, DNS 전환, 우회 방지, 롤백 계획</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 26</span><span><span class="title">보안 서비스 구분</span><span class="desc">DDoS, IPS·IDS, 웹셸 탐지, DB 접근제어</span></span></div></li>
-    </ul>
-  </section>
-
-  <section class="week">
-    <h2>5주차 <small>운영과 문서화</small></h2>
-    <ul class="days">
-      <li><div class="day locked"><span class="num">DAY 27</span><span><span class="title">트러블슈팅 도구</span><span class="desc">ping, traceroute, dig, curl, nc, tcpdump</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 28</span><span><span class="title">장애 대응 시나리오</span><span class="desc">계층별 체크리스트, 장애 사례 5개</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 29</span><span><span class="title">구성도와 문서화</span><span class="desc">구성도 조건, 정책표·IP 할당표 양식</span></span></div></li>
-      <li><div class="day locked"><span class="num">DAY 30</span><span><span class="title">종합 평가</span><span class="desc">20문항 + 예시몰 재설계 서술형 과제</span></span></div></li>
-    </ul>
-  </section>
+<main class="wrap">
+<div class="bhead">
+<div><p class="tag">학습</p><h1>공부 기록</h1><p class="one">매일 공부한 내용을 정리해 둔 노트</p></div>
+<a class="wbtn" href="write.html" data-owner hidden>+ 글쓰기</a>
+</div>
+<div class="cats" id="cats"></div>
+<div class="board">
+<div id="list"><p class="state">불러오는 중…</p></div>
+<aside class="side" id="side" hidden>
+<div class="cal">
+<div class="cal-h"><button type="button" id="prev" aria-label="이전 달">‹</button><b id="cal-title"></b><button type="button" id="next" aria-label="다음 달">›</button></div>
+<div class="cal-g" id="cal-grid"></div>
+<p class="cal-f"><span class="lg"><i class="has"></i>공부한 날</span><span id="cal-sum"></span></p>
+</div>
+<div class="sbox"><p class="k">월별</p><ul id="months"></ul></div>
+</aside>
+</div>
 </main>
-
-<footer>손승아 · 네트워크 실무 30일 학습 노트 · 2026.12 –</footer>
 </body>
 </html>

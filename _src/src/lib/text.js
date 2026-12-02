@@ -15,3 +15,8 @@ export function formatDate(ymd) {
   const [y, m, d] = ymd.split('-');
   return { md: `${m}.${d}`, y };
 }
+
+// 한국 시간 기준 오늘 'YYYY-MM-DD' (UTC+9, 서머타임 없음)
+export function todayKST(now = new Date()) {
+  return new Date(now.getTime() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
