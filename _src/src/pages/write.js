@@ -1,0 +1,197 @@
+// 글쓰기·수정: TipTap(블로그식 + 마크다운 단축 입력). 저장 전 거르기는 api.savePost가 한다.
+import { Editor } from '@tiptap/core';
+import StarterKit from '@tiptap/starter-kit';
+import Table from '@tiptap/extension-table';
+import TableRow from '@tiptap/extension-table-row';
+import TableHeader from '@tiptap/extension-table-header';
+import TableCell from '@tiptap/extension-table-cell';
+import Image from '@tiptap/extension-image';
+import Link from '@tiptap/extension-link';
+import Placeholder from '@tiptap/extension-placeholder';
+import { getSession, isOwner, getPost, listPosts, savePost, uploadImage, clean } from '../api.js';
+import { categoryCounts } from '../lib/group.js';
+import { prepareImage } from '../lib/image.js';
+import { todayKST } from '../lib/text.js';
+import { h, $ } from '../ui/dom.js';
+
+let id = new URLSearchParams(location.search).get('id') || '';
+let editor;
+let saving = false;
+const draftKey = () => `edu-draft:${id || 'new'}`;
+const here = () => `write.html${id ? `?id=${id}` : ''}`;
+const loginLink = () => `login.html?next=${encodeURIComponent(here())}`;
+
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem(draftKey()) || 'null'); } catch { return null; } },
+  set(v) { try { localStorage.setItem(draftKey(), JSON.stringify(v)); } catch { /* 저장 공간 없음: 무시 */ } },
+  clear() { try { localStorage.removeItem(draftKey()); } catch { /* 무시 */ } },
+};
+
+const status = (...parts) => $('#status').replaceChildren(...parts);
+const now = () => new Date().toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+const snapshot = () => ({ title: $('#title').value, date: $('#date').value, category: $('#category').value, html: editor.getHTML() });
+
+function fill({ title = '', date = todayKST(), category = '', html = '' }) {
+  $('#title').value = title;
+  $('#date').value = date;
+  $('#category').value = category;
+  editor.commands.setContent(html, false);
+}
+
+async function insertImages(files) {
+  for (const file of files) {
+    status('이미지 올리는 중…');
+    try {
+      const url = await uploadImage(await prepareImage(file));
+      editor.chain().focus().setImage({ src: url, alt: '' }).run();
+      status(`이미지를 넣었어요 · ${now()}`);
+    } catch (err) {
+      status(err.message?.startsWith('이미지') ? err.message : '이미지를 올리지 못했어요. 다시 로그인했는지 확인해 주세요.');
+    }
+  }
+}
+
+const COMMANDS = {
+  h2: (c) => c.toggleHeading({ level: 2 }), h3: (c) => c.toggleHeading({ level: 3 }),
+  bold: (c) => c.toggleBold(), italic: (c) => c.toggleItalic(), code: (c) => c.toggleCode(),
+  bullet: (c) => c.toggleBulletList(), ordered: (c) => c.toggleOrderedList(), quote: (c) => c.toggleBlockquote(),
+  codeblock: (c) => c.toggleCodeBlock(),
+  table: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
+};
+const ACTIVE = {
+  h2: ['heading', { level: 2 }], h3: ['heading', { level: 3 }], bold: ['bold'], italic: ['italic'], code: ['code'],
+  bullet: ['bulletList'], ordered: ['orderedList'], quote: ['blockquote'], codeblock: ['codeBlock'], link: ['link'],
+};
+
+function setupToolbar() {
+  $('#toolbar').onclick = (e) => {
+    const cmd = e.target.closest('button')?.dataset.cmd;
+    if (!cmd) return;
+    if (cmd === 'image') return $('#file').click();
+    if (cmd === 'link') {
+      const prev = editor.getAttributes('link').href || 'https://';
+      const href = prompt('링크 주소', prev);
+      if (href === null) return;
+      if (!href.trim()) return editor.chain().focus().unsetLink().run();
+      if (!/^(https?:|mailto:)/i.test(href.trim())) return status('링크는 https:// 또는 mailto: 로 시작해야 해요');
+      return editor.chain().focus().extendMarkRange('link').setLink({ href: href.trim() }).run();
+    }
+    COMMANDS[cmd](editor.chain().focus()).run();
+  };
+  const sync = () => {
+    for (const b of document.querySelectorAll('#toolbar [data-cmd]')) {
+      const a = ACTIVE[b.dataset.cmd];
+      b.classList.toggle('on', !!a && editor.isActive(...a));
+    }
+  };
+  editor.on('selectionUpdate', sync);
+  editor.on('transaction', sync);
+  $('#file').onchange = (e) => { insertImages(e.target.files); e.target.value = ''; };
+}
+
+function validate() {
+  const t = $('#title').value.trim();
+  const c = $('#category').value.trim();
+  $('#title-err').textContent = t ? '' : '제목을 적어 주세요';
+  $('#cat-err').textContent = c ? '' : '분류를 적어 주세요';
+  if (!t) $('#title').focus(); else if (!c) $('#category').focus();
+  return !!(t && c && $('#date').value);
+}
+
+async function save(statusValue) {
+  if (saving || !validate()) return;
+  saving = true;
+  for (const b of document.querySelectorAll('.wbar button')) b.disabled = true;
+  status('저장하는 중…');
+  try {
+    const s = snapshot();
+    const newId = await savePost({ id, title: s.title, study_date: s.date, category: s.category, body_html: s.html, status: statusValue });
+    store.clear();
+    if (statusValue === 'published') { location.href = `post.html?id=${encodeURIComponent(newId)}`; return; }
+    if (!id) { id = newId; history.replaceState(null, '', here()); $('#wtag').textContent = '학습 · 글 수정'; }
+    status(`임시저장됨 · ${now()}`);
+  } catch {
+    store.set(snapshot());
+    status('저장하지 못했어요. ', h('a', { href: loginLink(), target: '_blank', rel: 'noopener' }, '다시 로그인'), '한 뒤 저장해 주세요 (쓴 내용은 이 브라우저에 남아 있어요)');
+  } finally {
+    saving = false;
+    for (const b of document.querySelectorAll('.wbar button')) b.disabled = false;
+  }
+}
+
+function setupPreview() {
+  $('#preview').onclick = () => {
+    const body = $('#pv-body');
+    body.innerHTML = clean(editor.getHTML());
+    body.prepend(h('h1', {}, $('#title').value || '(제목 없음)'));
+    $('#pv').hidden = false;
+    $('#pv-close').focus();
+  };
+  const close = () => { $('#pv').hidden = true; };
+  $('#pv-close').onclick = close;
+  $('#pv').onkeydown = (e) => { if (e.key === 'Escape') close(); };
+  $('#pv').onclick = (e) => { if (e.target.id === 'pv') close(); };
+}
+
+async function main() {
+  const session = await getSession();
+  if (!isOwner(session)) { location.replace(loginLink()); return; }
+  let post = null;
+  let posts = [];
+  try {
+    [post, posts] = await Promise.all([id ? getPost(id) : null, listPosts()]);
+  } catch {
+    $('#wstate').textContent = '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+    return;
+  }
+  if (id && !post) { $('#wstate').textContent = '글을 찾을 수 없어요'; return; }
+
+  $('#cats').replaceChildren(...categoryCounts(posts).map((c) => h('option', { value: c.name })));
+  editor = new Editor({
+    element: $('#editor'),
+    extensions: [
+      StarterKit.configure({ heading: { levels: [2, 3] } }),
+      Table.configure({ resizable: false }), TableRow, TableHeader, TableCell,
+      Image.configure({ inline: false }),
+      Link.configure({ openOnClick: false, autolink: true, protocols: ['http', 'https', 'mailto'] }),
+      Placeholder.configure({ placeholder: '오늘 공부한 내용을 적어 주세요' }),
+    ],
+    editorProps: {
+      handlePaste: (_v, e) => {
+        const files = [...(e.clipboardData?.files || [])];
+        if (!files.length) return false;
+        insertImages(files); return true;
+      },
+      handleDrop: (_v, e) => {
+        const files = [...(e.dataTransfer?.files || [])];
+        if (!files.length) return false;
+        e.preventDefault(); insertImages(files); return true;
+      },
+    },
+  });
+  fill(post ? { title: post.title, date: post.study_date, category: post.category, html: clean(post.body_html) } : {});
+  if (post) $('#wtag').textContent = '학습 · 글 수정';
+
+  const saved = store.get();
+  if (saved && saved.html !== editor.getHTML()) {
+    $('#restore').hidden = false;
+    $('#restore-yes').onclick = () => { fill({ ...saved, html: clean(saved.html) }); $('#restore').hidden = true; };
+    $('#restore-no').onclick = () => { store.clear(); $('#restore').hidden = true; };
+  }
+
+  setupToolbar();
+  setupPreview();
+  $('#draft').onclick = () => save('draft');
+  $('#publish').onclick = () => save('published');
+  let last = JSON.stringify(snapshot());
+  setInterval(() => {
+    const cur = JSON.stringify(snapshot());
+    if (cur !== last) { store.set(snapshot()); last = cur; status(`자동 저장됨 · ${now()}`); }
+  }, 5000);
+
+  $('#wstate').hidden = true;
+  $('#wform').hidden = false;
+  $('#wbar').hidden = false;
+}
+
+main();
