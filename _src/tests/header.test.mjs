@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SITE = fileURLToPath(new URL('../../', import.meta.url));
+
+function htmlFiles(dir) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    if (name.startsWith('_') || name.startsWith('.') || name === 'node_modules') continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...htmlFiles(p));
+    else if (name.endsWith('.html')) out.push(p);
+  }
+  return out;
+}
+const files = htmlFiles(SITE).map((p) => relative(SITE, p).split(sep).join('/'));
+const menuOf = (html) => (html.match(/<div class="menu">([\s\S]*?)<\/div>/) || [])[1] || '';
+const links = (menu) => [...menu.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map((m) => ({ attrs: m[1], text: m[2] }));
+
+const mainPages = files.filter((f) => !f.startsWith('edu/'));
+const eduPages = files.filter((f) => f.startsWith('edu/') && f !== 'edu/day01.html');
+
+for (const f of mainPages) {
+  test(`${f}: 메뉴 마지막이 새 탭으로 여는 학습 링크`, () => {
+    const ls = links(menuOf(readFileSync(join(SITE, f), 'utf8')));
+    const last = ls.at(-1);
+    assert.ok(last, 'menu has links');
+    assert.equal(last.text, '학습');
+    assert.match(last.attrs, /target="_blank"/);
+    assert.match(last.attrs, /rel="[^"]*noopener[^"]*"/);
+    assert.match(last.attrs, /href="(\.\.\/)?edu\/"/);
+  });
+}
+
+for (const f of eduPages) {
+  test(`${f}: 메인과 같은 헤더, 학습은 현재 위치`, () => {
+    const html = readFileSync(join(SITE, f), 'utf8');
+    assert.match(html, /<div class="mid">SON SEUNGA<\/div>/);
+    const last = links(menuOf(html)).at(-1);
+    assert.equal(last?.text, '학습');
+    assert.match(last.attrs, /class="on"/);
+    assert.doesNotMatch(last.attrs, /target=/);
+  });
+}

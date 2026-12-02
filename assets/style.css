@@ -309,3 +309,8 @@ nav{display:flex;justify-content:space-between;align-items:center;height:76px;bo
 .cert span{display:block;font-size:13px;color:var(--sub);margin-top:4px}
 .cert p{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
 @media (max-width:640px){.cert{flex-direction:column;gap:6px}}
+
+/* 헤더: 현재 위치 (학습) */
+.menu a.on{color:var(--navy);font-weight:800;position:relative}
+.menu a.on:after{content:"";position:absolute;left:0;right:0;bottom:-27px;height:2px;background:var(--navy)}
+@media (max-width:640px){.menu a.on:after{bottom:-23px}}
