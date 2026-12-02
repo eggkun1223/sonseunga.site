@@ -210,3 +210,17 @@ body.editing{padding-bottom:80px}
 .admin.pub{color:var(--navy);font-weight:700}
 .confirm-sub{font-size:13.5px!important;font-weight:400!important;color:var(--sub);margin-top:8px;line-height:1.6}
 .confirm-bt .fill{background:var(--navy);color:#fff}
+
+/* 표 크기 정하기 · 표 편집 도구 */
+.table-pop{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px;font-weight:700;color:var(--sub)}
+.table-pop label{display:flex;align-items:center;gap:6px}
+.table-pop input[type=number]{width:64px;font:inherit;font-weight:600;padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.table-pop .chk{font-weight:600}
+.tp-bt{display:flex;gap:6px;margin-left:auto}
+.tp-bt button,.table-tools button{font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--sub);cursor:pointer}
+.tp-bt .fill{background:var(--navy);border-color:var(--navy);color:#fff}
+.table-tools{position:sticky;top:52px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding:8px;border:1px dashed #B8C2E0;border-radius:12px;background:var(--tint)}
+.table-tools button:hover:not(:disabled){border-color:var(--navy);color:var(--navy)}
+.table-tools button:disabled{opacity:.4;cursor:default}
+.table-tools .danger{color:#B3261E}
+.editor .ProseMirror .selectedCell{background:#E1E6F5}

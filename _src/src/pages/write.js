@@ -1,6 +1,7 @@
 // 글쓰기·수정: TipTap(블로그식 + 마크다운 단축 입력). 저장 전 거르기는 api.savePost가 한다.
 import { Editor } from '@tiptap/core';
 import { extensions } from '../editor/extensions.js';
+import { tableSize, TABLE_ACTIONS } from '../editor/table.js';
 import { getSession, isOwner, getPost, listPosts, savePost, uploadImage, clean } from '../api.js';
 import { categoryCounts } from '../lib/group.js';
 import { prepareImage } from '../lib/image.js';
@@ -51,18 +52,53 @@ const COMMANDS = {
   bold: (c) => c.toggleBold(), italic: (c) => c.toggleItalic(), code: (c) => c.toggleCode(),
   bullet: (c) => c.toggleBulletList(), ordered: (c) => c.toggleOrderedList(), quote: (c) => c.toggleBlockquote(),
   codeblock: (c) => c.toggleCodeBlock(),
-  table: (c) => c.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
 };
 const ACTIVE = {
   h2: ['heading', { level: 2 }], h3: ['heading', { level: 3 }], bold: ['bold'], italic: ['italic'], code: ['code'],
   bullet: ['bulletList'], ordered: ['orderedList'], quote: ['blockquote'], codeblock: ['codeBlock'], link: ['link'],
 };
 
+function toggleTablePop(show = $('#table-pop').hidden) {
+  $('#table-pop').hidden = !show;
+  if (show) $('#t-rows').focus();
+}
+
+function setupTable() {
+  $('#t-cancel').onclick = () => toggleTablePop(false);
+  $('#t-insert').onclick = () => {
+    const { rows, cols } = tableSize($('#t-rows').value, $('#t-cols').value);
+    editor.chain().focus().insertTable({ rows, cols, withHeaderRow: $('#t-head').checked }).run();
+    toggleTablePop(false);
+  };
+  $('#table-pop').onkeydown = (e) => {
+    if (e.key === 'Escape') toggleTablePop(false);
+    if (e.key === 'Enter') { e.preventDefault(); $('#t-insert').click(); }
+  };
+  const tools = $('#table-tools');
+  tools.replaceChildren(...Object.entries(TABLE_ACTIONS).map(([name, a]) =>
+    h('button', { type: 'button', 'data-tcmd': name, class: name === 'deleteTable' ? 'danger' : '' }, a.label)));
+  tools.onclick = (e) => {
+    const name = e.target.closest('button')?.dataset.tcmd;
+    if (name) TABLE_ACTIONS[name].run(editor.chain().focus()).run();
+  };
+  const sync = () => {
+    const inTable = editor.isActive('table');
+    tools.hidden = !inTable;
+    if (!inTable) return;
+    for (const b of tools.querySelectorAll('button')) {
+      b.disabled = !TABLE_ACTIONS[b.dataset.tcmd].run(editor.can().chain().focus()).run();
+    }
+  };
+  editor.on('selectionUpdate', sync);
+  editor.on('transaction', sync);
+}
+
 function setupToolbar() {
   $('#toolbar').onclick = (e) => {
     const cmd = e.target.closest('button')?.dataset.cmd;
     if (!cmd) return;
     if (cmd === 'image') return $('#file').click();
+    if (cmd === 'table') return toggleTablePop();
     if (cmd === 'link') {
       const prev = editor.getAttributes('link').href || 'https://';
       const href = prompt('링크 주소', prev);
@@ -173,6 +209,7 @@ async function main() {
   }
 
   setupToolbar();
+  setupTable();
   setupPreview();
   $('#draft').onclick = () => save('draft');
   $('#publish').onclick = () => save('published');
