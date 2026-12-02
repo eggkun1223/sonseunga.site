@@ -1,4 +1,5 @@
 /* 학습 게시판 (/edu) — 메인 assets/style.css 위에 얹음 */
+[hidden]{display:none!important}
 
 /* 목록 머리 */
 .bhead{display:flex;justify-content:space-between;align-items:end;gap:24px;padding:64px 0 32px}

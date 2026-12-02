@@ -1,13 +1,6 @@
 // 글쓰기·수정: TipTap(블로그식 + 마크다운 단축 입력). 저장 전 거르기는 api.savePost가 한다.
 import { Editor } from '@tiptap/core';
-import StarterKit from '@tiptap/starter-kit';
-import Table from '@tiptap/extension-table';
-import TableRow from '@tiptap/extension-table-row';
-import TableHeader from '@tiptap/extension-table-header';
-import TableCell from '@tiptap/extension-table-cell';
-import Image from '@tiptap/extension-image';
-import Link from '@tiptap/extension-link';
-import Placeholder from '@tiptap/extension-placeholder';
+import { extensions } from '../editor/extensions.js';
 import { getSession, isOwner, getPost, listPosts, savePost, uploadImage, clean } from '../api.js';
 import { categoryCounts } from '../lib/group.js';
 import { prepareImage } from '../lib/image.js';
@@ -149,13 +142,7 @@ async function main() {
   $('#cats').replaceChildren(...categoryCounts(posts).map((c) => h('option', { value: c.name })));
   editor = new Editor({
     element: $('#editor'),
-    extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] } }),
-      Table.configure({ resizable: false }), TableRow, TableHeader, TableCell,
-      Image.configure({ inline: false }),
-      Link.configure({ openOnClick: false, autolink: true, protocols: ['http', 'https', 'mailto'] }),
-      Placeholder.configure({ placeholder: '오늘 공부한 내용을 적어 주세요' }),
-    ],
+    extensions: extensions(),
     editorProps: {
       handlePaste: (_v, e) => {
         const files = [...(e.clipboardData?.files || [])];

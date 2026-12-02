@@ -45,3 +45,8 @@ for (const f of eduPages) {
     assert.doesNotMatch(last.attrs, /target=/);
   });
 }
+
+test('edu.css: hidden 속성은 항상 숨김 (팝업이 display 규칙에 덮이지 않게)', () => {
+  const css = readFileSync(join(SITE, 'edu/edu.css'), 'utf8');
+  assert.match(css, /(^|\n|\})\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+});
