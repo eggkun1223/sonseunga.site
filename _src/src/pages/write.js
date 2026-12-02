@@ -6,6 +6,8 @@ import { categoryCounts } from '../lib/group.js';
 import { prepareImage } from '../lib/image.js';
 import { todayKST } from '../lib/text.js';
 import { h, $ } from '../ui/dom.js';
+import { hasUnsaved, draftLabel } from '../lib/draft.js';
+import { saveErrorMessage } from '../lib/errors.js';
 
 let id = new URLSearchParams(location.search).get('id') || '';
 let editor;
@@ -102,10 +104,12 @@ async function save(statusValue) {
     store.clear();
     if (statusValue === 'published') { location.href = `post.html?id=${encodeURIComponent(newId)}`; return; }
     if (!id) { id = newId; history.replaceState(null, '', here()); $('#wtag').textContent = '학습 · 글 수정'; }
+    $('#draft').textContent = draftLabel('draft');
     status(`임시저장됨 · ${now()}`);
-  } catch {
+  } catch (err) {
     store.set(snapshot());
-    status('저장하지 못했어요. ', h('a', { href: loginLink(), target: '_blank', rel: 'noopener' }, '다시 로그인'), '한 뒤 저장해 주세요 (쓴 내용은 이 브라우저에 남아 있어요)');
+    const msg = saveErrorMessage(err);
+    status(msg, msg.includes('로그인') ? [' ', h('a', { href: loginLink(), target: '_blank', rel: 'noopener' }, '로그인 열기')] : null, ' (쓴 내용은 이 브라우저에 남아 있어요)');
   } finally {
     saving = false;
     for (const b of document.querySelectorAll('.wbar button')) b.disabled = false;
@@ -158,9 +162,11 @@ async function main() {
   });
   fill(post ? { title: post.title, date: post.study_date, category: post.category, html: clean(post.body_html) } : {});
   if (post) $('#wtag').textContent = '학습 · 글 수정';
+  $('#draft').textContent = draftLabel(post?.status);
+  const initial = snapshot();
 
   const saved = store.get();
-  if (saved && saved.html !== editor.getHTML()) {
+  if (hasUnsaved(saved, initial)) {
     $('#restore').hidden = false;
     $('#restore-yes').onclick = () => { fill({ ...saved, html: clean(saved.html) }); $('#restore').hidden = true; };
     $('#restore-no').onclick = () => { store.clear(); $('#restore').hidden = true; };

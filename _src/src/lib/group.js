@@ -41,3 +41,14 @@ export function monthCounts(posts) {
     .map(([month, count]) => ({ month, count }))
     .sort((a, b) => b.month.localeCompare(a.month));
 }
+
+// 주소의 ?c=&d=&m= 를 읽되, 모양이 틀린 날짜·월은 무시한다
+export function parseFilter(params) {
+  const d = params.get('d') || '';
+  const m = params.get('m') || '';
+  return {
+    category: params.get('c') || '',
+    date: /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d) ? d : '',
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : '',
+  };
+}

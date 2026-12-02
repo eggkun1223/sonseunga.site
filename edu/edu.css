@@ -198,3 +198,6 @@ body.editing{padding-bottom:80px}
 .pv-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pv-h button{font:inherit;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
 @media (max-width:640px){.wbar .bt button{padding:9px 12px;font-size:13px}.wbar .st{font-size:12px}}
+
+/* 긴 제목·주제도 칸 안에서 줄바꿈 (본문은 keep-all이라 긴 영단어·URL이 넘칠 수 있음) */
+.gpost h3,.gpost p,.gpost .tags span,.pn a b,.cat,.article .tags span{overflow-wrap:anywhere;word-break:break-word}

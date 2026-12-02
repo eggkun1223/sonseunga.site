@@ -1,13 +1,13 @@
 // 학습 목록: 위 = 주제 칩, 가운데 = 날짜별 묶음, 옆 = 달력·월별. 필터는 ?c=&d=&m= 로 주소에 남긴다.
 import { getSession, isOwner, listPosts } from '../api.js';
 import { showOwnerControls } from '../ui/header.js';
-import { groupByDate, filterPosts, categoryCounts, monthCounts } from '../lib/group.js';
+import { groupByDate, filterPosts, categoryCounts, monthCounts, parseFilter } from '../lib/group.js';
 import { monthGrid } from '../lib/calendar.js';
 import { formatDate, todayKST } from '../lib/text.js';
 import { h, $ } from '../ui/dom.js';
 
 const params = new URLSearchParams(location.search);
-const filter = { category: params.get('c') || '', date: params.get('d') || '', month: params.get('m') || '' };
+const filter = parseFilter(params);
 const today = todayKST();
 let shown = (filter.date || filter.month || today).slice(0, 7); // 달력에 보이는 달 'YYYY-MM'
 let posts = [];
