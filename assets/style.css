@@ -320,3 +320,9 @@ nav{display:flex;justify-content:space-between;align-items:center;height:76px;bo
 @media (max-width:640px){:root{--hdr:65px}}
 body>header{position:sticky;top:0;z-index:30;background:var(--bg);box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}
 [id]{scroll-margin-top:calc(var(--hdr) + 16px)}
+
+/* 히어로 오른쪽 카드: 만든 것 먼저, 현재 소속은 아래 한 줄 */
+.nums-top{margin-top:12px;padding-top:0;border-top:0}
+.now .pills{margin-top:18px}
+.now-sub{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.7}
+.now-sub span{color:inherit}
