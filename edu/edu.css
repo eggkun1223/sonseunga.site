@@ -149,3 +149,27 @@ button.cat.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .sbox li button{display:flex;justify-content:space-between;width:100%;padding:0;color:inherit;text-align:left}
 .sbox li.on button{color:var(--navy);font-weight:800}
 a.wbtn[hidden]{display:none!important}
+
+/* 글 보기: 긴 제목·넓은 표·코드는 자기 칸 안에서 */
+.article h1{overflow-wrap:anywhere}
+.prose{overflow-wrap:anywhere}
+.prose table{display:block;overflow-x:auto;max-width:100%}
+.prose img{max-width:100%;height:auto;border-radius:12px}
+.ed button{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--sub);cursor:pointer}
+.ed a{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid var(--line);color:var(--sub)}
+.confirm{position:fixed;inset:0;background:rgba(17,21,38,.45);display:grid;place-items:center;z-index:20;padding:16px}
+.confirm-box{background:#fff;border-radius:16px;padding:24px;max-width:360px;width:100%}
+.confirm-box p{font-size:15px;font-weight:700}
+.confirm-bt{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.confirm-bt button{font:inherit;font-size:14px;font-weight:700;padding:10px 16px;border-radius:999px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+.confirm-bt .danger{background:#B3261E;border-color:#B3261E;color:#fff}
+
+/* 로그인 */
+.login{max-width:380px;margin:72px auto 120px;display:grid;gap:16px}
+.login h1{font-size:32px;font-weight:800;letter-spacing:-.04em}
+.login label{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--sub)}
+.login input{font:inherit;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.login input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.login .wbtn{justify-content:center;border:0;cursor:pointer;font:inherit;font-weight:700}
+.login .err{min-height:20px;font-size:13.5px;color:#B3261E}
+.login .signed button{font:inherit;border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0}

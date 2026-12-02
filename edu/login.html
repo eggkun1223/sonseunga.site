@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로그인 | 공부 기록</title>
+<meta name="description" content="공부 기록 관리자 로그인">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="로그인 | 공부 기록">
+<meta property="og:description" content="공부 기록 관리자 로그인">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
+<link rel="stylesheet" href="../assets/style.css?v=96520d95">
+<link rel="stylesheet" href="edu.css?v=7836fadc">
+<script src="assets/login.js?v=8f4cc2e2" defer></script>
+</head>
+<body>
+<header class="wrap"><nav>
+<a class="logo" href="../index.html">SA<i>.</i></a>
+<div class="mid">SON SEUNGA</div>
+<div class="menu"><a href="../index.html#projects">프로젝트</a><a href="../index.html#ops">구축·운영</a><a href="../index.html#career">경력</a><a href="../index.html#contact">연락처</a><a class="on" href="./">학습</a></div>
+</nav></header>
+<main class="wrap">
+<form class="login" id="login" novalidate>
+<p class="tag">학습</p>
+<h1>로그인</h1>
+<label>이메일<input type="email" id="email" autocomplete="username" required></label>
+<label>비밀번호<input type="password" id="password" autocomplete="current-password" required></label>
+<p class="err" id="err" role="alert"></p>
+<button type="submit" class="wbtn" id="submit">로그인</button>
+<p class="signed" id="signed" hidden>로그인되어 있어요 · <a href="./">목록으로</a> · <button type="button" id="logout">로그아웃</button></p>
+</form>
+</main>
+</body>
+</html>
