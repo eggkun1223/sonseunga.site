@@ -105,9 +105,8 @@ async function main() {
   $('#prev').onclick = () => shiftMonth(-1);
   $('#next').onclick = () => shiftMonth(1);
   try {
-    const [session, list] = await Promise.all([getSession(), listPosts()]);
-    showOwnerControls(isOwner(session));
-    posts = list;
+    showOwnerControls(isOwner(await getSession()));
+    posts = await listPosts();
     $('#side').hidden = false;
     render();
   } catch {

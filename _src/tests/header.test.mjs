@@ -50,3 +50,11 @@ test('edu.css: hidden 속성은 항상 숨김 (팝업이 display 규칙에 덮�
   const css = readFileSync(join(SITE, 'edu/edu.css'), 'utf8');
   assert.match(css, /(^|\n|\})\[hidden\]\s*\{\s*display:\s*none\s*!important/);
 });
+
+for (const f of ['edu/index.html', 'edu/post.html']) {
+  test(`${f}: 로그아웃 상태용 관리자 로그인 링크, 로그인 상태용 로그아웃 버튼`, () => {
+    const html = readFileSync(join(SITE, f), 'utf8');
+    assert.match(html, /<a [^>]*data-guest[^>]*href="login\.html[^"]*"[^>]*>관리자 로그인<\/a>|<a [^>]*href="login\.html[^"]*"[^>]*data-guest[^>]*>관리자 로그인<\/a>/);
+    assert.match(html, /<button [^>]*data-owner[^>]*>로그아웃<\/button>|<button [^>]*>로그아웃<\/button>/);
+  });
+}

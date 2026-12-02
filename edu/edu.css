@@ -201,3 +201,9 @@ body.editing{padding-bottom:80px}
 
 /* 긴 제목·주제도 칸 안에서 줄바꿈 (본문은 keep-all이라 긴 영단어·URL이 넘칠 수 있음) */
 .gpost h3,.gpost p,.gpost .tags span,.pn a b,.cat,.article .tags span{overflow-wrap:anywhere;word-break:break-word}
+
+/* 관리자 로그인·로그아웃 (작게) */
+.admin-bar{display:flex;align-items:center;gap:14px}
+.admin{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.admin:hover{color:var(--navy)}
+.adminline{max-width:760px;margin:-72px auto 72px;text-align:right}

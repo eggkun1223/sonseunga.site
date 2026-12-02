@@ -2,6 +2,7 @@
 import { getSession, isOwner, getPost, listPosts, deletePost, clean } from '../api.js';
 import { formatDate } from '../lib/text.js';
 import { h, $ } from '../ui/dom.js';
+import { showOwnerControls } from '../ui/header.js';
 
 const id = new URLSearchParams(location.search).get('id') || '';
 const state = (msg, withLink = true) =>
@@ -31,6 +32,8 @@ function renderPN(list) {
 }
 
 async function main() {
+  $('#admin-login').href = `login.html?next=${encodeURIComponent(`post.html?id=${id}`)}`;
+  getSession().then((s) => showOwnerControls(isOwner(s)), () => showOwnerControls(false));
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return state('글을 찾을 수 없어요');
   try {
     const [session, post, list] = await Promise.all([getSession(), getPost(id), listPosts()]);
