@@ -11,8 +11,8 @@
 <meta property="og:description" content="공부 기록 글쓰기">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j" crossorigin="anonymous">
 <link rel="stylesheet" href="../assets/style.css?v=14faf3d7">
-<link rel="stylesheet" href="edu.css?v=51c1ac33">
-<script src="assets/write.js?v=3fac4690" defer></script>
+<link rel="stylesheet" href="edu.css?v=e414804e">
+<script src="assets/write.js?v=ab7c0861" defer></script>
 </head>
 <body class="editing">
 <header class="wrap"><nav>
@@ -34,7 +34,7 @@
 </div>
 <p class="ferr" id="cat-err"></p>
 <div class="toolbar" id="toolbar" role="toolbar" aria-label="서식">
-<button type="button" data-cmd="h2" title="제목 2">H2</button><button type="button" data-cmd="h3" title="제목 3">H3</button><i></i><button type="button" data-cmd="bold" title="굵게">B</button><button type="button" data-cmd="italic" title="기울임"><em>I</em></button><button type="button" data-cmd="code" title="인라인 코드">&lt;/&gt;</button><i></i><button type="button" data-cmd="bullet" title="글머리 목록">• 목록</button><button type="button" data-cmd="ordered" title="번호 목록">1. 목록</button><button type="button" data-cmd="quote" title="인용">❝</button><i></i><button type="button" data-cmd="table" title="표 넣기">표</button><button type="button" data-cmd="codeblock" title="코드 블록">코드 블록</button><button type="button" data-cmd="image" title="이미지 넣기">이미지</button><button type="button" data-cmd="link" title="링크">링크</button>
+<button type="button" data-cmd="h1" title="제목 1">H1</button><button type="button" data-cmd="h2" title="제목 2">H2</button><button type="button" data-cmd="h3" title="제목 3">H3</button><button type="button" data-cmd="h4" title="제목 4">H4</button><i></i><button type="button" data-cmd="bold" title="굵게">B</button><button type="button" data-cmd="italic" title="기울임"><em>I</em></button><button type="button" data-cmd="code" title="인라인 코드">&lt;/&gt;</button><i></i><button type="button" data-cmd="bullet" title="글머리 목록">• 목록</button><button type="button" data-cmd="ordered" title="번호 목록">1. 목록</button><button type="button" data-cmd="quote" title="인용">❝</button><i></i><button type="button" data-cmd="alignLeft" title="왼쪽 정렬" aria-label="왼쪽 정렬">왼쪽</button><button type="button" data-cmd="alignCenter" title="가운데 정렬" aria-label="가운데 정렬">가운데</button><button type="button" data-cmd="alignRight" title="오른쪽 정렬" aria-label="오른쪽 정렬">오른쪽</button><i></i><button type="button" data-cmd="table" title="표 넣기">표</button><button type="button" data-cmd="codeblock" title="코드 블록">코드 블록</button><button type="button" data-cmd="image" title="이미지 넣기">이미지</button><button type="button" data-cmd="link" title="링크">링크</button>
 </div>
 <div class="table-pop" id="table-pop" hidden role="dialog" aria-label="표 크기">
 <label>행<input type="number" id="t-rows" min="1" max="20" value="3"></label>
@@ -45,7 +45,7 @@
 <div class="table-tools" id="table-tools" hidden role="toolbar" aria-label="표 편집"></div>
 <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
 <div class="editor prose" id="editor"></div>
-<p class="hint">단축 입력: <code>##</code> + 띄어쓰기 → 제목 · <code>-</code> + 띄어쓰기 → 목록 · <code>```</code> → 코드 블록 · <code>**굵게**</code> · 이미지는 붙여 넣거나 끌어다 놓기</p>
+<p class="hint">단축 입력: <code>#</code>~<code>####</code> + 띄어쓰기 → 제목 1~4 · <code>-</code> + 띄어쓰기 → 목록 · <code>```</code> → 코드 블록 · <code>**굵게**</code> · 이미지는 붙여 넣거나 끌어다 놓기</p>
 </div>
 <p class="state" id="wstate">불러오는 중…</p>
 </main>

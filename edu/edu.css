@@ -238,3 +238,19 @@ body.editing{padding-bottom:80px}
 .prose a{color:var(--navy);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
 .prose a:hover{color:var(--accent)}
 .prose a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+/* 제목 1·4, 정렬, 표 칸 색 (글 본문은 정해진 class만 저장됨) */
+.prose h1{font-size:30px;font-weight:800;letter-spacing:-.035em;color:var(--ink);line-height:1.35;margin:48px 0 14px}
+.prose h4{font-size:16.5px;font-weight:800;color:var(--ink);margin:24px 0 6px}
+.prose>h1:first-child{margin-top:8px}
+.prose .ta-center{text-align:center}
+.prose .ta-right{text-align:right}
+.prose .bg-gray,.table-tools .bg-gray{background:#EEF0F4}
+.prose .bg-yellow,.table-tools .bg-yellow{background:#FFF4C2}
+.prose .bg-green,.table-tools .bg-green{background:#DFF3E4}
+.prose .bg-blue,.table-tools .bg-blue{background:#E1E9FF}
+.prose .bg-red,.table-tools .bg-red{background:#FDE2E0}
+.table-tools .sw-group{display:flex;align-items:center;gap:4px;margin-left:6px;padding-left:10px;border-left:1px solid #CDD3E4}
+.table-tools .sw-label{font-size:12px;font-weight:700;color:var(--mute);margin-right:2px}
+.table-tools .sw{width:28px;height:28px;padding:0;border-radius:7px;border:1px solid #CDD3E4}
+.table-tools .sw.bg-none{background:#fff linear-gradient(135deg,transparent 46%,#C9CEDA 46%,#C9CEDA 54%,transparent 54%)}
+.table-tools .sw:hover:not(:disabled){border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}

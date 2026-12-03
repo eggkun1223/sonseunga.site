@@ -49,14 +49,21 @@ async function insertImages(files) {
 }
 
 const COMMANDS = {
-  h2: (c) => c.toggleHeading({ level: 2 }), h3: (c) => c.toggleHeading({ level: 3 }),
+  h1: (c) => c.toggleHeading({ level: 1 }), h2: (c) => c.toggleHeading({ level: 2 }),
+  h3: (c) => c.toggleHeading({ level: 3 }), h4: (c) => c.toggleHeading({ level: 4 }),
   bold: (c) => c.toggleBold(), italic: (c) => c.toggleItalic(), code: (c) => c.toggleCode(),
   bullet: (c) => c.toggleBulletList(), ordered: (c) => c.toggleOrderedList(), quote: (c) => c.toggleBlockquote(),
   codeblock: (c) => c.toggleCodeBlock(),
+  alignLeft: (c) => c.setTextAlign('left'), alignCenter: (c) => c.setTextAlign('center'), alignRight: (c) => c.setTextAlign('right'),
 };
+const alignOf = () => (editor.isActive({ textAlign: 'center' }) ? 'center' : editor.isActive({ textAlign: 'right' }) ? 'right' : 'left');
 const ACTIVE = {
-  h2: ['heading', { level: 2 }], h3: ['heading', { level: 3 }], bold: ['bold'], italic: ['italic'], code: ['code'],
-  bullet: ['bulletList'], ordered: ['orderedList'], quote: ['blockquote'], codeblock: ['codeBlock'], link: ['link'],
+  h1: () => editor.isActive('heading', { level: 1 }), h2: () => editor.isActive('heading', { level: 2 }),
+  h3: () => editor.isActive('heading', { level: 3 }), h4: () => editor.isActive('heading', { level: 4 }),
+  bold: () => editor.isActive('bold'), italic: () => editor.isActive('italic'), code: () => editor.isActive('code'),
+  bullet: () => editor.isActive('bulletList'), ordered: () => editor.isActive('orderedList'),
+  quote: () => editor.isActive('blockquote'), codeblock: () => editor.isActive('codeBlock'), link: () => editor.isActive('link'),
+  alignLeft: () => alignOf() === 'left', alignCenter: () => alignOf() === 'center', alignRight: () => alignOf() === 'right',
 };
 
 function toggleTablePop(show = $('#table-pop').hidden) {
@@ -76,8 +83,14 @@ function setupTable() {
     if (e.key === 'Enter') { e.preventDefault(); $('#t-insert').click(); }
   };
   const tools = $('#table-tools');
-  tools.replaceChildren(...Object.entries(TABLE_ACTIONS).map(([name, a]) =>
-    h('button', { type: 'button', 'data-tcmd': name, class: name === 'deleteTable' ? 'danger' : '' }, a.label)));
+  const entries = Object.entries(TABLE_ACTIONS);
+  const btn = ([name, a]) => (a.swatch
+    ? h('button', { type: 'button', 'data-tcmd': name, class: `sw ${a.swatch}`, title: a.label, 'aria-label': a.label })
+    : h('button', { type: 'button', 'data-tcmd': name, class: name === 'deleteTable' ? 'danger' : '' }, a.label));
+  tools.replaceChildren(
+    ...entries.filter(([, a]) => !a.swatch).map(btn),
+    h('span', { class: 'sw-group' }, h('span', { class: 'sw-label' }, '칸 색'), ...entries.filter(([, a]) => a.swatch).map(btn)),
+  );
   tools.onclick = (e) => {
     const name = e.target.closest('button')?.dataset.tcmd;
     if (name) TABLE_ACTIONS[name].run(editor.chain().focus()).run();
@@ -113,7 +126,7 @@ function setupToolbar() {
   const sync = () => {
     for (const b of document.querySelectorAll('#toolbar [data-cmd]')) {
       const a = ACTIVE[b.dataset.cmd];
-      b.classList.toggle('on', !!a && editor.isActive(...a));
+      b.classList.toggle('on', !!a && a());
     }
   };
   editor.on('selectionUpdate', sync);

@@ -1,0 +1,36 @@
+// 정렬과 표 칸 색. style 속성은 거르기에서 막히므로 정해진 class(ta-*, bg-*)로 저장한다.
+import { Extension } from '@tiptap/core';
+
+export const ALIGNS = ['center', 'right'];                       // 왼쪽은 기본값이라 class 없음
+export const CELL_COLORS = { gray: '회색', yellow: '노랑', green: '초록', blue: '파랑', red: '빨강' };
+
+const classAttr = (name, prefix, values) => ({
+  [name]: {
+    default: null,
+    parseHTML: (el) => values.find((v) => el.classList.contains(prefix + v)) ?? null,
+    renderHTML: (attrs) => (attrs[name] ? { class: prefix + attrs[name] } : {}),
+  },
+});
+
+export const Format = Extension.create({
+  name: 'format',
+  addGlobalAttributes() {
+    return [
+      { types: ['paragraph', 'heading'], attributes: classAttr('textAlign', 'ta-', ALIGNS) },
+      { types: ['tableCell', 'tableHeader'], attributes: classAttr('cellColor', 'bg-', Object.keys(CELL_COLORS)) },
+    ];
+  },
+  addCommands() {
+    return {
+      // 'left' 또는 모르는 값 → 기본(왼쪽). 표 칸을 여러 개 골랐으면 그 안 문단 모두에 적용
+      setTextAlign: (align) => ({ commands }) => {
+        const v = ALIGNS.includes(align) ? align : null;
+        const p = commands.updateAttributes('paragraph', { textAlign: v });
+        const h = commands.updateAttributes('heading', { textAlign: v });
+        return p || h;
+      },
+      setCellColor: (color) => ({ commands }) =>
+        commands.setCellAttribute('cellColor', color in CELL_COLORS ? color : null),
+    };
+  },
+});

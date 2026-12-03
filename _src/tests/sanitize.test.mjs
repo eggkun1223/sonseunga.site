@@ -50,3 +50,16 @@ test('열 너비: 숫자 colwidth만 남고, 숫자가 아니면 지움, style�
   assert.doesNotMatch(s('<table><tbody><tr><td colwidth="javascript:x">a</td></tr></tbody></table>'), /colwidth/);
   assert.doesNotMatch(s('<table><tbody><tr><td colwidth="150" style="width:150px">a</td></tr></tbody></table>'), /style=/);
 });
+
+test('제목 h1·h4 허용', () => {
+  assert.equal(s('<h1>a</h1><h4>b</h4>'), '<h1>a</h1><h4>b</h4>');
+});
+test('정렬·칸 색 class는 정해진 값만, 자리도 맞아야 남는다', () => {
+  assert.equal(s('<p class="ta-center">a</p>'), '<p class="ta-center">a</p>');
+  assert.equal(s('<h3 class="ta-right">a</h3>'), '<h3 class="ta-right">a</h3>');
+  assert.match(s('<table><tbody><tr><td class="bg-yellow">a</td></tr></tbody></table>'), /<td class="bg-yellow">/);
+  assert.match(s('<table><tbody><tr><th class="bg-gray evil">a</th></tr></tbody></table>'), /<th class="bg-gray">/);
+  assert.equal(s('<p class="bg-red">a</p>'), '<p>a</p>');            // 칸 색은 칸에만
+  assert.equal(s('<p class="evil ta-left">a</p>'), '<p>a</p>');      // 모르는 값은 class째 지움
+  assert.equal(s('<a class="ta-center" href="https://x.io">a</a>').includes('class='), false);
+});
