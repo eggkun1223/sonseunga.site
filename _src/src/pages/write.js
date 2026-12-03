@@ -10,6 +10,19 @@ import { todayKST } from '../lib/text.js';
 import { h, $ } from '../ui/dom.js';
 import { hasUnsaved, draftLabel } from '../lib/draft.js';
 import { saveErrorMessage } from '../lib/errors.js';
+import { scrollRoom } from '../lib/scroll.js';
+
+// 엔터로 내려갈 때 커서가 아래 저장 줄·위 도구줄에 가리지 않게 화면을 따라 내린다
+function fitScroll() {
+  if (!editor) return;
+  const tools = $('#table-tools');
+  editor.view.setProps(scrollRoom({
+    hdr: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 77,
+    toolbar: $('#toolbar').offsetHeight,
+    tableTools: tools.hidden ? 0 : tools.offsetHeight,
+    wbar: $('#wbar').offsetHeight,
+  }));
+}
 
 let id = new URLSearchParams(location.search).get('id') || '';
 let editor;
@@ -97,7 +110,7 @@ function setupTable() {
   };
   const sync = () => {
     const inTable = editor.isActive('table');
-    tools.hidden = !inTable;
+    if (tools.hidden === inTable) { tools.hidden = !inTable; fitScroll(); }
     if (!inTable) return;
     for (const b of tools.querySelectorAll('button')) {
       b.disabled = !TABLE_ACTIONS[b.dataset.tcmd].run(editor.can().chain().focus()).run();
@@ -237,6 +250,8 @@ async function main() {
   $('#wstate').hidden = true;
   $('#wform').hidden = false;
   $('#wbar').hidden = false;
+  fitScroll();
+  window.addEventListener('resize', fitScroll);
 }
 
 main();
