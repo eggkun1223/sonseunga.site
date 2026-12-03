@@ -12,3 +12,7 @@ test('표 도구가 보이면 위 여백이 그만큼 늘어난다', () => {
   const b = scrollRoom({ hdr: 77, toolbar: 52, tableTools: 90, wbar: 69 });
   assert.equal(b.scrollMargin.top - a.scrollMargin.top, 90 + 8);
 });
+test('사진 도구가 보일 때도 위 여백을 늘린다 (도구줄 높이 합)', () => {
+  const r = scrollRoom({ hdr: 77, toolbar: 52, tableTools: 0, imageTools: 46, wbar: 69 });
+  assert.equal(r.scrollMargin.top, 77 + 52 + 46 + 8 + 24);
+});

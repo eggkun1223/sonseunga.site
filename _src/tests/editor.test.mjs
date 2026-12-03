@@ -118,3 +118,31 @@ test('저장된 정렬·칸 색을 불러와도 그대로 유지', () => {
   assert.match(out, /<p class="ta-center">a<\/p>/);
   e.destroy();
 });
+
+// ── 사진 크기 ──
+import { IMAGE_SIZES } from '../src/editor/format.js';
+const IMG = 'https://abc.supabase.co/storage/v1/object/public/edu-images/2026/12/u.webp';
+const withImage = () => {
+  const e = new Editor({ element: document.getElementById('e'), extensions: extensions(), content: `<p>앞</p><img src="${IMG}" alt="">` });
+  let pos = -1;
+  e.state.doc.descendants((n, p) => { if (n.type.name === 'image') pos = p; });
+  e.commands.setNodeSelection(pos);
+  return e;
+};
+
+test('사진 크기 단계: 작게·중간·크게·원래', () => {
+  assert.deepEqual(Object.keys(IMAGE_SIZES), ['25', '50', '75', '100']);
+});
+test('사진 크기: 고른 사진에 w-* class, 원래 크기는 class 없음', () => {
+  const e = withImage();
+  assert.ok(e.chain().focus().setImageSize('50').run());
+  assert.match(e.getHTML(), /<img[^>]*class="w-50"/);
+  e.chain().focus().setImageSize('100').run();
+  assert.doesNotMatch(e.getHTML(), /class="w-/);
+  e.destroy();
+});
+test('사진 크기: 저장된 크기를 불러와도 유지', () => {
+  const e = new Editor({ element: document.getElementById('e'), extensions: extensions(), content: `<img src="${IMG}" class="w-25">` });
+  assert.match(e.getHTML(), /class="w-25"/);
+  e.destroy();
+});

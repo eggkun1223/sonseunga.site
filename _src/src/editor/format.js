@@ -2,6 +2,8 @@
 import { Extension } from '@tiptap/core';
 
 export const ALIGNS = ['center', 'right'];                       // 왼쪽은 기본값이라 class 없음
+export const IMAGE_SIZES = { 25: '작게', 50: '중간', 75: '크게', 100: '원래 크기' }; // 글 폭 대비 %, 100은 class 없음
+const SIZED = ['25', '50', '75'];
 export const CELL_COLORS = { gray: '회색', yellow: '노랑', green: '초록', blue: '파랑', red: '빨강' };
 
 const classAttr = (name, prefix, values) => ({
@@ -17,6 +19,7 @@ export const Format = Extension.create({
   addGlobalAttributes() {
     return [
       { types: ['paragraph', 'heading'], attributes: classAttr('textAlign', 'ta-', ALIGNS) },
+      { types: ['image'], attributes: classAttr('size', 'w-', SIZED) },
       { types: ['tableCell', 'tableHeader'], attributes: classAttr('cellColor', 'bg-', Object.keys(CELL_COLORS)) },
     ];
   },
@@ -29,6 +32,8 @@ export const Format = Extension.create({
         const h = commands.updateAttributes('heading', { textAlign: v });
         return p || h;
       },
+      setImageSize: (size) => ({ commands }) =>
+        commands.updateAttributes('image', { size: SIZED.includes(String(size)) ? String(size) : null }),
       setCellColor: (color) => ({ commands }) =>
         commands.setCellAttribute('cellColor', color in CELL_COLORS ? color : null),
     };

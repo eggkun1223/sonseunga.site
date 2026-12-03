@@ -254,3 +254,11 @@ body.editing{padding-bottom:80px}
 .table-tools .sw{width:28px;height:28px;padding:0;border-radius:7px;border:1px solid #CDD3E4}
 .table-tools .sw.bg-none{background:#fff linear-gradient(135deg,transparent 46%,#C9CEDA 46%,#C9CEDA 54%,transparent 54%)}
 .table-tools .sw:hover:not(:disabled){border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+/* 사진 크기 (글 폭 대비) */
+.prose img.w-25{width:25%}
+.prose img.w-50{width:50%}
+.prose img.w-75{width:75%}
+.image-tools{align-items:center}
+.image-tools .sw-label{margin:0 4px 0 2px}
+.image-tools button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.image-tools button.on:hover:not(:disabled){color:#fff}

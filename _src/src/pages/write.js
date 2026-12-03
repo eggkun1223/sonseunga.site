@@ -2,6 +2,7 @@
 import { Editor } from '@tiptap/core';
 import { extensions } from '../editor/extensions.js';
 import { tableSize, TABLE_ACTIONS } from '../editor/table.js';
+import { IMAGE_SIZES } from '../editor/format.js';
 import { applyColWidths } from '../lib/colwidth.js';
 import { getSession, isOwner, getPost, listPosts, savePost, uploadImage, clean } from '../api.js';
 import { categoryCounts } from '../lib/group.js';
@@ -16,10 +17,12 @@ import { scrollRoom } from '../lib/scroll.js';
 function fitScroll() {
   if (!editor) return;
   const tools = $('#table-tools');
+  const imgTools = $('#image-tools');
   editor.view.setProps(scrollRoom({
     hdr: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 77,
     toolbar: $('#toolbar').offsetHeight,
     tableTools: tools.hidden ? 0 : tools.offsetHeight,
+    imageTools: imgTools.hidden ? 0 : imgTools.offsetHeight,
     wbar: $('#wbar').offsetHeight,
   }));
 }
@@ -115,6 +118,26 @@ function setupTable() {
     for (const b of tools.querySelectorAll('button')) {
       b.disabled = !TABLE_ACTIONS[b.dataset.tcmd].run(editor.can().chain().focus()).run();
     }
+  };
+  editor.on('selectionUpdate', sync);
+  editor.on('transaction', sync);
+}
+
+// 사진을 클릭(선택)하면 크기 단계 버튼이 나온다
+function setupImageTools() {
+  const tools = $('#image-tools');
+  tools.replaceChildren(h('span', { class: 'sw-label' }, '사진 크기'),
+    ...Object.entries(IMAGE_SIZES).map(([size, label]) => h('button', { type: 'button', 'data-size': size }, `${label}${size === '100' ? '' : ` ${size}%`}`)));
+  tools.onclick = (e) => {
+    const size = e.target.closest('button')?.dataset.size;
+    if (size) editor.chain().focus().setImageSize(size).run();
+  };
+  const sync = () => {
+    const on = editor.isActive('image');
+    if (tools.hidden === on) { tools.hidden = !on; fitScroll(); }
+    if (!on) return;
+    const cur = editor.getAttributes('image').size || '100';
+    for (const b of tools.querySelectorAll('button')) b.classList.toggle('on', b.dataset.size === cur);
   };
   editor.on('selectionUpdate', sync);
   editor.on('transaction', sync);
@@ -238,6 +261,7 @@ async function main() {
 
   setupToolbar();
   setupTable();
+  setupImageTools();
   setupPreview();
   $('#draft').onclick = () => save('draft');
   $('#publish').onclick = () => save('published');

@@ -63,3 +63,8 @@ test('정렬·칸 색 class는 정해진 값만, 자리도 맞아야 남는다',
   assert.equal(s('<p class="evil ta-left">a</p>'), '<p>a</p>');      // 모르는 값은 class째 지움
   assert.equal(s('<a class="ta-center" href="https://x.io">a</a>').includes('class='), false);
 });
+test('사진 크기 class(w-25·50·75)는 저장소 사진에만 남는다', () => {
+  assert.match(s(`<img src="${OK_IMG}" class="w-50">`), /class="w-50"/);
+  assert.doesNotMatch(s(`<img src="${OK_IMG}" class="w-33">`), /class=/);
+  assert.equal(s('<p class="w-50">a</p>'), '<p>a</p>');
+});

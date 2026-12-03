@@ -28,12 +28,13 @@ export function sanitizeHtml(html, { imageOrigin, window: win = globalThis.windo
   for (const c of frag.querySelectorAll('[colwidth]')) {
     if (!/^\d{1,4}(,\d{1,4})*$/.test(c.getAttribute('colwidth'))) c.removeAttribute('colwidth');
   }
-  // class: 정렬(ta-*)은 문단·제목에, 칸 색(bg-*)은 표 칸에만. 그 밖의 값은 버림
+  // class: 정렬(ta-*)은 문단·제목에, 칸 색(bg-*)은 표 칸에만, 사진 크기(w-*)는 사진에만. 그 밖의 값은 버림
   for (const el of [...frag.querySelectorAll('[class]')]) {
     const tag = el.tagName.toLowerCase();
     const keep = [...el.classList].filter((c) =>
       (/^ta-(center|right)$/.test(c) && /^(p|h[1-4])$/.test(tag)) ||
-      (/^bg-(gray|yellow|green|blue|red)$/.test(c) && /^t[hd]$/.test(tag)));
+      (/^bg-(gray|yellow|green|blue|red)$/.test(c) && /^t[hd]$/.test(tag)) ||
+      (/^w-(25|50|75)$/.test(c) && tag === 'img'));
     if (keep.length) el.setAttribute('class', keep.join(' ')); else el.removeAttribute('class');
   }
   for (const a of frag.querySelectorAll('a')) {
