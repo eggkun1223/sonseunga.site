@@ -28,6 +28,10 @@ test('## + 띄어쓰기 → 제목 2', () => { const e = make(); typeInto(e, '##
 test('- + 띄어쓰기 → 목록', () => { const e = make(); typeInto(e, '- 하나'); assert.match(e.getHTML(), /<ul><li><p>하나<\/p><\/li><\/ul>/); e.destroy(); });
 test('``` → 코드 블록', () => { const e = make(); typeInto(e, '``` '); typeInto(e, 'dig'); assert.match(e.getHTML(), /<pre><code>dig<\/code><\/pre>/); e.destroy(); });
 test('**굵게** → strong', () => { const e = make(); typeInto(e, '이건 **굵게** 끝'); assert.match(e.getHTML(), /<strong>굵게<\/strong>/); e.destroy(); });
+test('-> → 화살표(→), 코드 블록 안에서는 그대로', () => {
+  const a = make(); typeInto(a, 'A -> B'); assert.match(a.getHTML(), /<p>A → B<\/p>/); a.destroy();
+  const b = make(); typeInto(b, '``` '); typeInto(b, 'a->b'); assert.match(b.getHTML(), /<code>a-&gt;b<\/code>/); b.destroy();
+});
 test('##### 는 제목이 아님 (h1~h4만)', () => { const e = make(); typeInto(e, '##### 너무작음'); assert.doesNotMatch(e.getHTML(), /<h5>/); e.destroy(); });
 
 import { tableSize, TABLE_ACTIONS } from '../src/editor/table.js';
